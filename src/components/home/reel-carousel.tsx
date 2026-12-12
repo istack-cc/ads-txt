@@ -13,6 +13,7 @@ export interface ReelSlide {
 
 const PHONE_QUERY = "(max-width: 820px)";
 const DESKTOP_STAGE_UNITS = 440; // stage height in design units (desktop)
+const PHONE_STAGE_UNITS = 560; // stage width in design units (phones): a little larger cards than the 640 of the reference
 const PITCH = 196; // card pitch in units
 const AUTO_SPEED = 50; // units per second, right -> left
 const DRAG_THRESHOLD = 6; // px before a press counts as a drag
@@ -56,7 +57,7 @@ export function ReelCarousel({ slides, id }: { slides: ReelSlide[]; id?: string 
     const measure = () => {
       const phone = window.matchMedia(PHONE_QUERY).matches;
       const W = stage.clientWidth;
-      const u = phone ? W / 640 : stage.clientHeight / DESKTOP_STAGE_UNITS;
+      const u = phone ? W / PHONE_STAGE_UNITS : stage.clientHeight / DESKTOP_STAGE_UNITS;
       const need = Math.ceil(W / (PITCH * u)) + 3;
       setCount(Math.max(slides.length, need));
     };
@@ -81,7 +82,7 @@ export function ReelCarousel({ slides, id }: { slides: ReelSlide[]; id?: string 
     const measure = () => {
       W = stage.clientWidth;
       H = stage.clientHeight;
-      u = phoneMq.matches ? W / 640 : H / DESKTOP_STAGE_UNITS;
+      u = phoneMq.matches ? W / PHONE_STAGE_UNITS : H / DESKTOP_STAGE_UNITS;
       stage.style.setProperty("--rc-k", `${u}px`);
     };
     measure();
@@ -181,7 +182,8 @@ export function ReelCarousel({ slides, id }: { slides: ReelSlide[]; id?: string 
     };
 
     draw();
-    setReady(true);
+    // Next frame: the cards are placed, so the stage can leave its no-JS row layout.
+    const readyRaf = requestAnimationFrame(() => setReady(true));
 
     let entered = false;
     if (!reduced) root.classList.add("rc-armed");
@@ -295,6 +297,7 @@ export function ReelCarousel({ slides, id }: { slides: ReelSlide[]; id?: string 
 
     return () => {
       stop();
+      cancelAnimationFrame(readyRaf);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
@@ -352,6 +355,7 @@ export function ReelCarousel({ slides, id }: { slides: ReelSlide[]; id?: string 
                 tabIndex={dup ? -1 : undefined}
                 draggable={false}
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className="rc-shot"
                   src={s.src}
@@ -368,6 +372,7 @@ export function ReelCarousel({ slides, id }: { slides: ReelSlide[]; id?: string 
                     tagRefs.current[i] = el;
                   }}
                 >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     className="rc-icon"
                     src={s.iconUrl}

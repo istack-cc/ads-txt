@@ -109,6 +109,8 @@ export class PhoneStage {
   private onSlow?: () => void;
   private size = { w: 0, h: 0 };
   private grabbed = false;
+  /** Something changed that the last rendered frame does not show yet (texture, size, visibility). */
+  private dirty = true;
   /** Set false (off screen / tab hidden) to skip rendering; the caller keeps the single rAF loop. */
   visible = true;
 
@@ -254,6 +256,7 @@ export class PhoneStage {
       b.fillText(art.name.length > 26 ? art.name.slice(0, 25) + "…" : art.name, bw / 2, iy + is + 162);
       b.globalAlpha = 1;
       this.backTex.needsUpdate = true;
+      this.dirty = true;
     } catch {
       /* image failed: keep last art */
     }
@@ -300,6 +303,7 @@ export class PhoneStage {
       this.renderer.setSize(w, h, false);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
+      this.dirty = true;
     }
     this.measure();
   }
@@ -324,6 +328,7 @@ export class PhoneStage {
   show() {
     this.shown = true;
     this.place.visible = true;
+    this.dirty = true;
   }
 
   private small() {
@@ -376,6 +381,7 @@ export class PhoneStage {
       this.dpr = Math.max(this.dprMin, this.dpr - 0.25);
       this.renderer.setPixelRatio(this.dpr);
       this.renderer.setSize(this.size.w, this.size.h, false);
+      this.dirty = true;
     } else if (verySlow > 0.6 && this.dpr <= this.dprMin && this.frameCount < 600) {
       this.onSlow?.();
     }
@@ -402,9 +408,13 @@ export class PhoneStage {
 
     if (!this.pose) this.pose = { ...tgt };
     const f = this.reduced ? 1 : 1 - Math.exp(-dt * 7.5);
+    let moved = false;
     for (const key of ["x", "y", "h", "roll", "pitch"] as const) {
-      this.pose[key] += (tgt[key] - this.pose[key]) * f;
+      const d = (tgt[key] - this.pose[key]) * f;
+      if (Math.abs(d) > 2e-5) moved = true;
+      this.pose[key] += d;
     }
+    const rot0 = this.spin.rotation.y;
 
     // No turntable and nothing tied to scroll: the phone rests at REST_YAW. A drag or flick turns it,
     // then a critically damped spring brings it back to the nearest rest turn.
@@ -421,6 +431,10 @@ export class PhoneStage {
         this.speed = 0;
       }
     }
+
+    // At rest nothing changes between frames: keep the last frame on the canvas instead of drawing it again.
+    if (!moved && !this.dirty && !this.grabbed && this.spin.rotation.y === rot0 && this.firstFrameDone) return;
+    this.dirty = false;
 
     const vh = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAM_Z;
     const vw = vh * this.camera.aspect;

@@ -86,6 +86,16 @@ interface Sim {
   running: boolean;
   raf: number;
   tick: ((now: number) => void) | null;
+  /** near the viewport (IntersectionObserver, 25% margin) */
+  near: boolean;
+  /** coarse pointer: no floor shadows, no sheen writes */
+  lite: boolean;
+  /** last written style strings per tile, so unchanged tiles cost nothing */
+  wT: string[];
+  wO: string[];
+  wZ: string[];
+  wG: string[];
+  wS: string[];
   reduced: boolean;
   drag: Drag | null;
   spin: { id: number; lx: number; lt: number; vx: number } | null;
@@ -188,6 +198,13 @@ function makeSim(n: number): Sim {
     last: 0,
     introAt: -1,
     running: false,
+    near: false,
+    lite: false,
+    wT: [],
+    wO: [],
+    wZ: [],
+    wG: [],
+    wS: [],
     raf: 0,
     tick: null,
     reduced: false,
@@ -643,17 +660,33 @@ export function AppOrbit({
       if (!el) continue;
       const p = b.p;
       const o = Math.max(0, Math.min(1, p.o));
-      el.style.transform = `translate3d(${(p.x - T / 2).toFixed(2)}px,${(p.y - T / 2).toFixed(2)}px,${p.z.toFixed(2)}px) rotateZ(${p.rz.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) scale(${Math.max(0.01, p.s).toFixed(4)})`;
-      el.style.opacity = o.toFixed(3);
-      el.style.visibility = o < 0.02 ? "hidden" : "visible";
-      el.style.zIndex = String(1000 + Math.round(p.z * 2));
-      el.style.setProperty("--ao-gx", `${(p.ry * 2.4 - p.rx * 1.2 + p.rz * 0.6).toFixed(1)}%`);
-      const sh = shadowRefs.current[i];
-      if (sh) {
-        const lift = Math.max(0, Math.min(1, p.z / 160));
-        const ss = p.s * (1 + lift * 0.35);
-        sh.style.transform = `translate3d(${(p.x - T / 2).toFixed(1)}px,${(p.y + T * 0.42 * p.s + lift * T * 0.3).toFixed(1)}px,0) scale(${ss.toFixed(3)},${(ss * 0.9).toFixed(3)})`;
-        sh.style.opacity = (o * (0.75 - lift * 0.5)).toFixed(3);
+      // write only what changed (each write restyles the tile subtree)
+      const tr = `translate3d(${(p.x - T / 2).toFixed(1)}px,${(p.y - T / 2).toFixed(1)}px,${p.z.toFixed(1)}px) rotateZ(${p.rz.toFixed(1)}deg) rotateX(${p.rx.toFixed(1)}deg) rotateY(${p.ry.toFixed(1)}deg) scale(${Math.max(0.01, p.s).toFixed(3)})`;
+      if (s.wT[i] !== tr) { s.wT[i] = tr; el.style.transform = tr; }
+      const os = o < 0.02 ? "0" : o > 0.995 ? "1" : o.toFixed(2);
+      if (s.wO[i] !== os) {
+        s.wO[i] = os;
+        el.style.opacity = os;
+        el.style.visibility = os === "0" ? "hidden" : "visible";
+      }
+      const zs = String(1000 + Math.round(p.z / 4) * 8);
+      if (s.wZ[i] !== zs) { s.wZ[i] = zs; el.style.zIndex = zs; }
+      if (!s.lite) {
+        const gs = `${Math.round(p.ry * 2.4 - p.rx * 1.2 + p.rz * 0.6)}%`;
+        if (s.wG[i] !== gs) { s.wG[i] = gs; el.style.setProperty("--ao-gx", gs); }
+        const sh = shadowRefs.current[i];
+        if (sh) {
+          const lift = Math.max(0, Math.min(1, p.z / 160));
+          const ss = p.s * (1 + lift * 0.35);
+          const so = os === "0" ? 0 : o * (0.75 - lift * 0.5);
+          const st = `translate3d(${(p.x - T / 2).toFixed(1)}px,${(p.y + T * 0.42 * p.s + lift * T * 0.3).toFixed(1)}px,0) scale(${ss.toFixed(3)},${(ss * 0.9).toFixed(3)})|${so.toFixed(2)}`;
+          if (s.wS[i] !== st) {
+            s.wS[i] = st;
+            const bar = st.indexOf("|");
+            sh.style.transform = st.slice(0, bar);
+            sh.style.opacity = st.slice(bar + 1);
+          }
+        }
       }
     }
   }, []);
@@ -661,7 +694,7 @@ export function AppOrbit({
   const startLoop = useCallback(() => {
     const s = sim.current!;
     // grid mode is plain DOM: the 3D stage is hidden and the physics loop stays off
-    if (s.running || s.mode === "grid") return;
+    if (s.running || s.mode === "grid" || !s.near || document.hidden) return;
     s.running = true;
     s.last = 0;
     s.tick = frame;
@@ -683,7 +716,7 @@ export function AppOrbit({
       stopLoop();
       s.hover = -1;
       tipRef.current?.classList.remove("ao-on");
-    } else if (inView.current) startLoop();
+    } else startLoop();
   }, [mode, startLoop, stopLoop]);
 
   /* ---------- mount: measure, observe, start ---------- */
@@ -692,6 +725,8 @@ export function AppOrbit({
     if (!sec) return;
     const s = sim.current!;
     s.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    s.lite = window.matchMedia("(pointer: coarse)").matches;
+    if (s.lite) shadowRefs.current.forEach((sh) => sh && (sh.style.display = "none"));
 
     const measure = () => {
       const W = sec.clientWidth;
@@ -733,15 +768,22 @@ export function AppOrbit({
     ro.observe(sec);
     window.addEventListener("resize", measure);
 
+    // run the loop only near the viewport and while the tab is visible
     const ioRun = new IntersectionObserver(
       ([e]) => {
-        inView.current = e.isIntersecting;
-        if (e.isIntersecting) startLoop();
+        s.near = e.isIntersecting;
+        if (s.near) startLoop();
         else stopLoop();
       },
-      { threshold: 0 },
+      { rootMargin: "25% 0px", threshold: 0 },
     );
     ioRun.observe(sec);
+    const ioSeen = new IntersectionObserver(([e]) => {
+      inView.current = e.isIntersecting;
+    });
+    ioSeen.observe(sec);
+    const onVis = () => (document.hidden ? stopLoop() : startLoop());
+    document.addEventListener("visibilitychange", onVis);
     const ioIntro = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
@@ -762,6 +804,8 @@ export function AppOrbit({
     return () => {
       ro.disconnect();
       ioRun.disconnect();
+      ioSeen.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       ioIntro.disconnect();
       window.removeEventListener("resize", measure);
       stopLoop();

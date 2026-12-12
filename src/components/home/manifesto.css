@@ -8,7 +8,12 @@
   color: white;
 }
 @media (max-width: 819px), (max-aspect-ratio: 4/5) {
-  .mf { --mfs: min(11vw, 7.5vh); }
+  /* Phones: bigger type, and a height that follows the track (about 100em of line + a 30vw spacer), so one
+     swipe moves the line about as far as the finger: 1.09 px of scroll per px of travel, plus the pinned screen. */
+  .mf {
+    --mfs: min(14vw, 7.6svh);
+    height: calc(var(--mfs) * 109 - 57vw + 100svh);
+  }
 }
 
 .mf-stage {
