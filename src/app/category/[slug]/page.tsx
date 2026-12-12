@@ -7,6 +7,7 @@ import { APPS, type App } from "@/data/apps";
 import { CATEGORIES_LIST, getCategoryBySlug, type CategoryData } from "@/data/categories";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import "@/components/inner-page/inner-page.css";
 import { getStoreUrl } from "@/lib/storeUrl";
 import {
   generateGraph,
@@ -181,10 +182,9 @@ export default async function CategoryPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="grain-overlay" aria-hidden="true" />
       <Nav appsHref="/#apps" />
 
-      <main className="pt-16">
+      <main className="ist-inner">
         {/* ── Hero ── */}
         <section
           className="border-b"
@@ -214,7 +214,7 @@ export default async function CategoryPage({ params }: PageProps) {
               }}
             >
               {category.name} apps —{" "}
-              <span style={{ color: "var(--muted-foreground)", fontStyle: "italic" }}>
+              <span style={{ color: "var(--ist-stage)" }}>
                 {category.hub_keyword}
               </span>
             </h1>
@@ -233,7 +233,7 @@ export default async function CategoryPage({ params }: PageProps) {
             </p>
 
             {/* Stats bar */}
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:items-center sm:gap-8">
               {[
                 { value: `${allApps.length}`, label: "Apps in category" },
                 { value: "Free", label: "Price, always" },
@@ -327,7 +327,7 @@ export default async function CategoryPage({ params }: PageProps) {
                           href={getStoreUrl(app, "category", "mid")}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[filter] hover:brightness-110"
+                          className="inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-sm font-semibold transition-[filter] hover:brightness-110"
                           style={{
                             background: "var(--accent)",
                             color: "var(--primary-foreground)",
@@ -349,21 +349,21 @@ export default async function CategoryPage({ params }: PageProps) {
 
           {/* ── Featured apps ── */}
           <section className="py-10 lg:py-12" aria-labelledby="featured-heading">
-            <div className="mb-2 flex items-center gap-2">
+            <div className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h2
+                id="featured-heading"
+                className="text-xl font-semibold"
+                style={{ fontFamily: "var(--font-display)", color: "var(--foreground)", fontVariationSettings: '"opsz" 36' }}
+              >
+                Top {category.name.toLowerCase()} apps from iStack
+              </h2>
               <span
-                className="rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider"
-                style={{ background: "var(--foreground)", color: "var(--primary-foreground)" }}
+                className="rounded-full px-3 py-1 text-xs font-semibold"
+                style={{ background: "var(--ist-sun)", color: "var(--ist-ink)" }}
               >
                 Editor&apos;s Choice
               </span>
             </div>
-            <h2
-              id="featured-heading"
-              className="mb-8 text-xl font-semibold"
-              style={{ fontFamily: "var(--font-display)", color: "var(--foreground)", fontVariationSettings: '"opsz" 36' }}
-            >
-              Top {category.name.toLowerCase()} apps from iStack
-            </h2>
 
             <div className="flex flex-col gap-10">
               {heroApps.map((app) => (
@@ -471,7 +471,7 @@ export default async function CategoryPage({ params }: PageProps) {
 
           {/* ── Repeat CTA: all apps in category ── */}
           <section className="py-10 lg:py-12" aria-labelledby="all-apps-heading">
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
               <h2
                 id="all-apps-heading"
                 className="text-xl font-semibold"
@@ -481,7 +481,7 @@ export default async function CategoryPage({ params }: PageProps) {
               </h2>
               <Link
                 href="/"
-                className="text-xs font-medium transition-opacity hover:opacity-80"
+                className="ist-tap text-sm font-medium transition-opacity hover:opacity-80"
                 style={{ color: "var(--accent)", fontFamily: "var(--font-outfit)" }}
               >
                 Browse all categories →
@@ -508,7 +508,7 @@ export default async function CategoryPage({ params }: PageProps) {
                   </Link>
                   <Link
                     href={`/apps/${app.id}/`}
-                    className="text-xs font-medium leading-tight line-clamp-2 hover:underline"
+                    className="ist-hit text-sm font-medium leading-tight line-clamp-2 hover:underline"
                     style={{ color: "var(--foreground)", fontFamily: "var(--font-outfit)" }}
                   >
                     {app.name}
@@ -517,7 +517,7 @@ export default async function CategoryPage({ params }: PageProps) {
                     href={getStoreUrl(app, "category", "footer")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-auto rounded-lg px-3 py-1 text-[11px] font-semibold transition-[filter] hover:brightness-110"
+                    className="ist-tap mt-auto justify-center rounded-full px-4 py-1 text-[11px] font-semibold transition-[filter] hover:brightness-110"
                     style={{ background: "var(--foreground)", color: "#fff" }}
                     aria-label={`Install ${app.name}`}
                   >
@@ -532,7 +532,7 @@ export default async function CategoryPage({ params }: PageProps) {
           <div className="py-8 text-center">
             <Link
               href="/"
-              className="text-sm font-medium transition-opacity hover:opacity-80"
+              className="ist-tap text-sm font-medium transition-opacity hover:opacity-80"
               style={{ color: "var(--accent)", fontFamily: "var(--font-outfit)" }}
             >
               ← Browse all categories
@@ -552,7 +552,7 @@ function Divider() {
   return (
     <div
       className="h-px w-full"
-      style={{ background: "linear-gradient(to right, transparent, var(--border), transparent)" }}
+      style={{ background: "var(--border)" }}
       aria-hidden="true"
     />
   );
@@ -571,12 +571,12 @@ function FeaturedAppCard({ app, category }: { app: App; category: CategoryData }
       {/* Banner / Icon */}
       <div className="shrink-0 lg:w-64">
         {hasBanner ? (
-          <div className="overflow-hidden rounded-xl border" style={{ borderColor: "var(--border)", aspectRatio: "16/9" }}>
+          <div className="overflow-hidden rounded-xl border" style={{ borderColor: "var(--border)", aspectRatio: "1024/500" }}>
             <Image
               src={app.bannerUrl}
               alt={`${app.name} — ${app.subtitle}`}
               width={256}
-              height={144}
+              height={125}
               className="h-full w-full object-cover"
               unoptimized
             />
@@ -612,7 +612,7 @@ function FeaturedAppCard({ app, category }: { app: App; category: CategoryData }
           <div>
             <Link
               href={`/apps/${app.id}/`}
-              className="font-semibold hover:underline"
+              className="ist-hit font-semibold hover:underline"
               style={{ color: "var(--foreground)", fontFamily: "var(--font-display)", fontSize: 18 }}
             >
               {app.name}
@@ -644,12 +644,12 @@ function FeaturedAppCard({ app, category }: { app: App; category: CategoryData }
           ))}
         </ul>
 
-        <div className="mt-2 flex items-center gap-3">
+        <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
           <a
             href={storeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-[filter] hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-[filter] hover:brightness-110"
             style={{ background: "var(--accent)", color: "var(--primary-foreground)", fontFamily: "var(--font-outfit)" }}
             aria-label={`Install ${app.name} on ${isIos ? "App Store" : "Google Play"}`}
           >
@@ -658,7 +658,7 @@ function FeaturedAppCard({ app, category }: { app: App; category: CategoryData }
           </a>
           <Link
             href={`/apps/${app.id}/`}
-            className="text-sm font-medium transition-opacity hover:opacity-80"
+            className="ist-tap text-sm font-medium transition-opacity hover:opacity-80"
             style={{ color: "var(--accent)", fontFamily: "var(--font-outfit)" }}
           >
             Full details →
@@ -688,7 +688,7 @@ function CompactAppCard({ app }: { app: App }) {
       <div className="min-w-0 flex-1">
         <Link
           href={`/apps/${app.id}/`}
-          className="text-sm font-semibold hover:underline line-clamp-1"
+          className="ist-hit text-sm font-semibold hover:underline line-clamp-1"
           style={{ color: "var(--foreground)", fontFamily: "var(--font-outfit)" }}
         >
           {app.name}
@@ -703,7 +703,7 @@ function CompactAppCard({ app }: { app: App }) {
           href={getStoreUrl(app, "category", "mid")}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-block rounded-md px-2.5 py-1 text-[11px] font-semibold transition-[filter] hover:brightness-110"
+          className="ist-tap mt-2 rounded-full px-4 py-1 text-[11px] font-semibold transition-[filter] hover:brightness-110"
           style={{ background: "var(--foreground)", color: "#fff", fontFamily: "var(--font-outfit)" }}
           aria-label={`Install ${app.name}`}
         >

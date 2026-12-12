@@ -13,6 +13,7 @@ import {
 } from "@/lib/schema";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import "@/components/inner-page/inner-page.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://istack.cc";
 
@@ -105,7 +106,8 @@ export default async function BestOfPage({ params }: PageProps) {
       />
       <Nav appsHref="/#apps" />
 
-      <main className="mx-auto w-full max-w-3xl px-5 py-24 lg:px-10">
+      <main className="ist-inner">
+        <div className="ist-inner-col">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-8">
           <ol
@@ -124,7 +126,7 @@ export default async function BestOfPage({ params }: PageProps) {
 
         {/* H1 */}
         <h1
-          className="mb-3 text-4xl font-semibold leading-tight"
+          className={`mb-3 text-4xl font-semibold leading-tight${article.title.length > 44 ? " ist-h1--long" : ""}`}
           style={{
             fontFamily: "var(--font-display)",
             color: "var(--foreground)",
@@ -191,7 +193,7 @@ export default async function BestOfPage({ params }: PageProps) {
               <li
                 key={p.name}
                 className="rounded-2xl border p-5"
-                style={{ borderColor: "var(--border)" }}
+                style={{ borderColor: "var(--border)", background: "var(--card)" }}
               >
                 <div className="mb-3 flex items-start gap-4">
                   <div
@@ -241,14 +243,14 @@ export default async function BestOfPage({ params }: PageProps) {
                   <div>
                     <p
                       className="mb-2 text-[11px] font-bold uppercase tracking-wider"
-                      style={{ color: "#22c55e", fontFamily: "var(--font-outfit)" }}
+                      style={{ color: "var(--ist-stage)", fontFamily: "var(--font-outfit)" }}
                     >
                       Pros
                     </p>
                     <ul className="space-y-1.5 text-sm" style={{ color: "var(--foreground)", fontFamily: "var(--font-outfit)" }}>
                       {p.pros.map((pro) => (
                         <li key={pro} className="flex gap-2">
-                          <span aria-hidden="true" style={{ color: "#22c55e" }}>+</span>
+                          <span aria-hidden="true" style={{ color: "var(--ist-stage)" }}>+</span>
                           <span>{pro}</span>
                         </li>
                       ))}
@@ -257,14 +259,14 @@ export default async function BestOfPage({ params }: PageProps) {
                   <div>
                     <p
                       className="mb-2 text-[11px] font-bold uppercase tracking-wider"
-                      style={{ color: "#f59e0b", fontFamily: "var(--font-outfit)" }}
+                      style={{ color: "#9a5b00", fontFamily: "var(--font-outfit)" }}
                     >
                       Cons
                     </p>
                     <ul className="space-y-1.5 text-sm" style={{ color: "var(--foreground)", fontFamily: "var(--font-outfit)" }}>
                       {p.cons.map((con) => (
                         <li key={con} className="flex gap-2">
-                          <span aria-hidden="true" style={{ color: "#f59e0b" }}>−</span>
+                          <span aria-hidden="true" style={{ color: "#9a5b00" }}>−</span>
                           <span>{con}</span>
                         </li>
                       ))}
@@ -277,7 +279,7 @@ export default async function BestOfPage({ params }: PageProps) {
                     {p.is_istack && p.app ? (
                       <Link
                         href={`/apps/${p.app.id}/`}
-                        className="inline-flex h-10 items-center gap-2 rounded-xl px-5 text-sm font-semibold transition-[filter] hover:brightness-110"
+                        className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-[filter] hover:brightness-110"
                         style={{ background: "var(--accent)", color: "var(--primary-foreground)", fontFamily: "var(--font-outfit)" }}
                       >
                         About {p.name} →
@@ -287,7 +289,7 @@ export default async function BestOfPage({ params }: PageProps) {
                         href={p.cta_url}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
-                        className="inline-flex h-10 items-center gap-2 rounded-xl border px-5 text-sm font-semibold transition-colors hover:bg-[--surface]"
+                        className="inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors hover:bg-[--surface]"
                         style={{ borderColor: "var(--border)", color: "var(--foreground)", fontFamily: "var(--font-outfit)" }}
                       >
                         Visit {p.name} ↗
@@ -343,6 +345,7 @@ export default async function BestOfPage({ params }: PageProps) {
             ))}
           </dl>
         </section>
+        </div>
       </main>
 
       <Footer />

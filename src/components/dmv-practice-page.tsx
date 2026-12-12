@@ -107,19 +107,7 @@ export function DmvPracticeLandingPage({
       <main className="min-h-screen bg-[#f7fbff] text-[#071322]">
         <LightNav appIconUrl={app.iconUrl} />
 
-        <section className="relative flex min-h-screen items-start justify-center overflow-hidden px-5 pb-20 pt-28 md:px-10">
-          <Image
-            src="/generated/dmv-hero-road.png"
-            alt=""
-            aria-hidden="true"
-            fill
-            priority
-            className="object-cover object-center"
-            sizes="100vw"
-            unoptimized
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,251,255,0.90)_0%,rgba(247,251,255,0.62)_33%,rgba(247,251,255,0.08)_66%,rgba(247,251,255,0.40)_100%)]" />
-          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#f7fbff] to-transparent" />
+        <section className="relative overflow-hidden px-5 pt-28 md:px-10 md:pt-32">
           <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center text-center">
             <MotionReveal>
               <div className={`mb-5 inline-flex items-center gap-3 rounded-full px-4 py-2 ${glass}`}>
@@ -131,7 +119,7 @@ export function DmvPracticeLandingPage({
                   className="rounded-[8px]"
                   unoptimized
                 />
-                <span className="text-sm font-bold uppercase tracking-[0.12em] text-[#245078]">
+                <span className="text-sm font-bold text-[#245078]">
                   DMV practice test
                 </span>
               </div>
@@ -152,16 +140,31 @@ export function DmvPracticeLandingPage({
 
             <MotionReveal delay={260} className="mt-8 flex w-full flex-col items-center gap-4">
               <StoreBadgeGroup app={app} appStoreUrl={heroUrl} position="hero" />
-              <p className="rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-[#315a80] shadow-sm backdrop-blur">
+              <p className="rounded-full bg-white px-4 py-2 text-sm font-bold text-[#315a80]">
                 Free to start. No account required. Built for quick DMV review.
               </p>
               <a
                 href="#attestations"
-                className="inline-flex h-10 items-center justify-center rounded-full bg-white/78 px-6 text-sm font-black text-[#071322] shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-white"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-[#dbe8f5] bg-white px-6 text-sm font-black text-[#071322] transition hover:-translate-y-0.5 hover:bg-white"
               >
                 Discover
               </a>
             </MotionReveal>
+          </div>
+          {/* Hero art sits below the copy so the car never runs under the text at any aspect ratio */}
+          <div
+            aria-hidden="true"
+            className="relative -mx-5 mt-[max(-22vw,-260px)] h-[56vw] max-h-[680px] [mask-image:linear-gradient(to_bottom,transparent,#000_30%)] md:-mx-10"
+          >
+            <Image
+              src="/generated/dmv-hero-road.png"
+              alt=""
+              fill
+              priority
+              className="object-cover object-[center_78%]"
+              sizes="100vw"
+              unoptimized
+            />
           </div>
         </section>
 
@@ -170,12 +173,12 @@ export function DmvPracticeLandingPage({
         <section className="px-5 py-24 md:px-10">
           <div className="mx-auto max-w-6xl text-center">
             <MotionReveal>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#0a84ff]">
-                Formal study. Fun momentum.
-              </p>
-              <h2 className="mx-auto mt-4 max-w-4xl text-4xl font-black leading-tight tracking-[-1px] md:text-6xl">
+              <h2 className="mx-auto max-w-4xl text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl sm:leading-tight md:text-5xl xl:text-6xl">
                 U.S. DMV practice for permit, CDL, and written-test prep.
               </h2>
+              <p className="mt-4 text-base font-bold text-[#0a6fd6]">
+                Formal study. Fun momentum.
+              </p>
               <DmvAnimatedText
                 text="DMV Practice Test 2026 helps learners review state-style questions, road signs, Class C topics, CDL practice, and motorcycle permit material before a real U.S. DMV or motor vehicle appointment."
                 className="mx-auto mt-5 max-w-2xl text-base font-medium leading-8 text-[#5b7288]"
@@ -192,7 +195,7 @@ export function DmvPracticeLandingPage({
                   <article className="h-full rounded-[16px] border border-[#dbe8f5] bg-white p-7 text-left shadow-[0_24px_80px_-64px_rgba(15,60,130,0.38)]">
                     <BadgeCheck className="mb-6 h-7 w-7 text-[#08a852]" aria-hidden="true" />
                     <h3 className="text-xl font-black">{title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-[#5b7288]">{description}</p>
+                    <p className="mt-3 text-base leading-7 text-[#5b7288]">{description}</p>
                   </article>
                 </MotionReveal>
               ))}
@@ -217,12 +220,12 @@ export function DmvPracticeLandingPage({
               ))}
             </div>
             <MotionReveal delay={120}>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#08a852]">
-                Nationwide confidence
-              </p>
-              <h2 className="mt-4 text-4xl font-black leading-tight tracking-[-1px] md:text-5xl">
+              <h2 className="text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl sm:leading-tight md:text-4xl xl:text-5xl">
                 Proof points that make prep feel real.
               </h2>
+              <p className="mt-4 text-base font-bold text-[#067a3c]">
+                Nationwide confidence
+              </p>
               <p className="mt-5 text-base leading-8 text-[#5b7288]">
                 Learners can use quick practice, mock-test rhythm, road-sign review, and state-style
                 question categories to build recall before checking official requirements with their
@@ -234,7 +237,7 @@ export function DmvPracticeLandingPage({
                   "CDL, Class C, motorcycle, road signs, and traffic rules",
                   "Spanish-search support for U.S. driving test practice",
                 ].map((item) => (
-                  <div key={item} className="flex items-center gap-3 text-sm font-bold text-[#245078]">
+                  <div key={item} className="flex items-center gap-3 text-base font-bold text-[#245078]">
                     <Check className="h-5 w-5 rounded-full bg-[#e8f8ef] p-1 text-[#08a852]" />
                     {item}
                   </div>
@@ -248,12 +251,12 @@ export function DmvPracticeLandingPage({
           <div className="mx-auto max-w-6xl">
             <MotionReveal className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#0a84ff]">
-                  Attestations
-                </p>
-                <h2 className="mt-4 text-4xl font-black leading-tight tracking-[-1px] md:text-6xl">
+                <h2 className="text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl sm:leading-tight md:text-5xl xl:text-6xl">
                   Confidence from the study loop.
                 </h2>
+                <p className="mt-4 text-base font-bold text-[#0a6fd6]">
+                  Attestations
+                </p>
               </div>
               <div className="rounded-[14px] border border-[#dbe8f5] bg-white p-4 shadow-sm">
                 <div className="flex gap-1 text-[#f8b51b]">
@@ -261,7 +264,7 @@ export function DmvPracticeLandingPage({
                     <Star key={index} className="h-5 w-5 fill-current" />
                   ))}
                 </div>
-                <p className="mt-2 text-xs font-bold text-[#5b7288]">Formal proof, friendly tone</p>
+                <p className="mt-2 text-sm font-bold text-[#5b7288]">Formal proof, friendly tone</p>
               </div>
             </MotionReveal>
 
@@ -272,12 +275,12 @@ export function DmvPracticeLandingPage({
         <section className="px-5 py-24 md:px-10">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[0.78fr_1.22fr]">
             <MotionReveal>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#0a84ff]">
-                How it works
-              </p>
-              <h2 className="mt-4 text-4xl font-black leading-tight tracking-[-1px] md:text-5xl">
+              <h2 className="text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl sm:leading-tight md:text-4xl">
                 Three clean steps from download to review.
               </h2>
+              <p className="mt-4 text-base font-bold text-[#0a6fd6]">
+                How it works
+              </p>
             </MotionReveal>
             <div className="grid gap-4">
               {howToSteps.map((step, index) => (
@@ -287,7 +290,7 @@ export function DmvPracticeLandingPage({
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <h3 className="mt-3 text-xl font-black">{step.name}</h3>
-                    <p className="mt-3 text-sm leading-7 text-[#5b7288]">{step.text}</p>
+                    <p className="mt-3 text-base leading-7 text-[#5b7288]">{step.text}</p>
                   </article>
                 </MotionReveal>
               ))}
@@ -299,12 +302,12 @@ export function DmvPracticeLandingPage({
           <section className="px-5 py-24 md:px-10">
             <div className="mx-auto max-w-6xl text-center">
               <MotionReveal>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#0a84ff]">
-                  Real app UI
-                </p>
-                <h2 className="mx-auto mt-4 max-w-3xl text-4xl font-black leading-tight tracking-[-1px] md:text-6xl">
+                <h2 className="mx-auto max-w-3xl text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl sm:leading-tight md:text-5xl xl:text-6xl">
                   The product stays visible, not hidden behind claims.
                 </h2>
+                <p className="mt-4 text-base font-bold text-[#0a6fd6]">
+                  Real app UI
+                </p>
               </MotionReveal>
               <div className="mt-12 grid gap-5 md:grid-cols-3">
                 {screenshots.slice(0, 3).map((src, index) => (
@@ -329,14 +332,14 @@ export function DmvPracticeLandingPage({
 
         <section className="px-5 py-24 md:px-10">
           <div className="mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[#071322] text-white shadow-[0_36px_110px_-64px_rgba(15,60,130,0.55)]">
-            <div className="grid items-center gap-10 p-8 md:grid-cols-[0.9fr_1.1fr] md:p-12">
+            <div className="grid items-center gap-10 p-6 sm:p-8 md:grid-cols-[0.9fr_1.1fr] md:p-12">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#74d89d]">
-                  Start your practice loop
-                </p>
-                <h2 className="mt-4 text-4xl font-black leading-tight tracking-[-1px] md:text-6xl">
+                <h2 className="text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl sm:leading-tight md:text-4xl">
                   Study with structure and a little momentum.
                 </h2>
+                <p className="mt-4 text-base font-bold text-[#74d89d]">
+                  Start your practice loop
+                </p>
                 <p className="mt-5 text-base leading-8 text-white/68">
                   Practice independently, then confirm current documents, fees, appointment rules,
                   and testing requirements with your official DMV or state motor vehicle agency.
@@ -370,17 +373,17 @@ export function DmvPracticeLandingPage({
         <section className="px-5 py-20 md:px-10">
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[0.8fr_1.2fr]">
             <MotionReveal>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#0a84ff]">
-                About {category.name}
-              </p>
-              <h2 className="mt-4 text-4xl font-black leading-tight tracking-[-1px]">
+              <h2 className="text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl sm:leading-tight">
                 {app.name}
               </h2>
+              <p className="mt-4 text-base font-bold text-[#0a6fd6]">
+                About {category.name}
+              </p>
               <a
                 href={devUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 text-sm font-black text-[#0a84ff]"
+                className="mt-3 inline-flex min-h-11 items-center gap-2 text-base font-black text-[#0a6fd6]"
               >
                 iStack
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -391,7 +394,7 @@ export function DmvPracticeLandingPage({
                 <MotionReveal key={index} delay={index * 70}>
                   <article className="rounded-[18px] border border-[#dbe8f5] bg-white p-5">
                     {section.heading && <h3 className="mb-2 font-black">{section.heading}</h3>}
-                    <p className="text-sm leading-7 text-[#5b7288]">{section.body}</p>
+                    <p className="text-base leading-7 text-[#5b7288]">{section.body}</p>
                   </article>
                 </MotionReveal>
               ))}
@@ -402,17 +405,17 @@ export function DmvPracticeLandingPage({
         <section id="faq" className="px-5 py-20 md:px-10">
           <div className="mx-auto max-w-6xl">
             <MotionReveal>
-              <h2 className="text-4xl font-black tracking-[-1px]">Frequently asked questions</h2>
+              <h2 className="text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl">Frequently asked questions</h2>
             </MotionReveal>
             <dl className="mt-8 grid gap-4 md:grid-cols-2">
               {faqs.map((faq, index) => (
                 <MotionReveal key={faq.question} delay={(index % 2) * 80}>
                   <details className="rounded-[18px] border border-[#dbe8f5] bg-white p-5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-base font-black">
                       {faq.question}
                       <Check className="h-4 w-4 text-[#0a84ff]" aria-hidden="true" />
                     </summary>
-                    <dd className="mt-4 text-sm leading-7 text-[#5b7288]">{faq.answer}</dd>
+                    <dd className="mt-4 text-base leading-7 text-[#5b7288]">{faq.answer}</dd>
                   </details>
                 </MotionReveal>
               ))}
@@ -424,8 +427,8 @@ export function DmvPracticeLandingPage({
           <section className="border-t border-[#dbe8f5] px-5 py-20 md:px-10">
             <div className="mx-auto max-w-6xl">
               <div className="flex items-end justify-between gap-6">
-                <h2 className="text-4xl font-black tracking-[-1px]">More {category.name}</h2>
-                <Link href={`/category/${category.slug}/`} className="text-sm font-black text-[#0a84ff]">
+                <h2 className="text-[32px] font-black leading-[1.08] tracking-[-1px] sm:text-4xl">More {category.name}</h2>
+                <Link href={`/category/${category.slug}/`} className="inline-flex min-h-11 shrink-0 items-center text-base font-black text-[#0a6fd6]">
                   See all
                 </Link>
               </div>
@@ -440,7 +443,7 @@ export function DmvPracticeLandingPage({
                       className="h-14 w-14 rounded-2xl object-cover"
                       unoptimized
                     />
-                    <p className="mt-5 line-clamp-2 text-sm font-black">{related.name}</p>
+                    <p className="mt-5 line-clamp-2 text-base font-black">{related.name}</p>
                   </Link>
                 ))}
               </div>
@@ -458,7 +461,7 @@ function LightNav({ appIconUrl }: { appIconUrl: string }) {
   return (
     <header className="fixed left-0 right-0 top-0 z-50 px-5 py-4 md:px-10">
       <nav className="mx-auto flex max-w-7xl items-center justify-between rounded-full border border-white/70 bg-white/76 px-4 py-2 shadow-[0_18px_60px_-48px_rgba(15,60,130,0.45)] backdrop-blur-xl">
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/" className="flex min-h-11 items-center gap-3">
           <Image
             src={appIconUrl}
             alt=""
@@ -476,7 +479,7 @@ function LightNav({ appIconUrl }: { appIconUrl: string }) {
               {index > 0 && <span className="text-[#a7b8c8]">|</span>}
               <a
                 href={link === "Attestations" ? "#attestations" : link === "FAQ" ? "#faq" : "#"}
-                className="text-sm font-bold text-[#637a91] hover:text-[#071322]"
+                className="inline-flex min-h-11 items-center text-sm font-bold text-[#637a91] hover:text-[#071322]"
               >
                 {link}
               </a>
@@ -485,7 +488,7 @@ function LightNav({ appIconUrl }: { appIconUrl: string }) {
         </div>
         <a
           href="#attestations"
-          className="hidden rounded-full bg-[#071322] px-5 py-2 text-sm font-black text-white transition hover:-translate-y-0.5 sm:inline-flex"
+          className="hidden min-h-11 items-center rounded-full bg-[#071322] px-5 text-sm font-black text-white transition hover:-translate-y-0.5 sm:inline-flex"
         >
           Reviews
         </a>
@@ -560,7 +563,7 @@ function StoreBadge({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group relative isolate inline-flex min-h-[62px] w-full min-w-[214px] items-center gap-3 overflow-hidden rounded-[18px] border px-5 text-left transition duration-300 hover:-translate-y-1 sm:w-auto ${className}`}
+      className={`group relative isolate inline-flex min-h-[62px] w-full min-w-0 sm:min-w-[214px] items-center gap-3 overflow-hidden rounded-[18px] border px-5 text-left transition duration-300 hover:-translate-y-1 sm:w-auto ${className}`}
       aria-label={`${microcopy} ${label}`}
     >
       <span className="absolute inset-y-0 left-[-42%] z-[-1] w-1/3 skew-x-[-18deg] bg-white/24 opacity-0 blur-sm transition-all duration-700 group-hover:left-[118%] group-hover:opacity-100" />
@@ -612,14 +615,14 @@ function LightFooter() {
     <footer className="border-t border-[#dbe8f5] bg-white px-5 py-12 text-[#071322] md:px-10">
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 md:flex-row md:items-center">
         <p className="text-sm text-[#637a91]">Copyright 2026 iStack. All rights reserved.</p>
-        <nav className="flex flex-wrap gap-5 text-sm font-bold text-[#637a91]">
-          <Link href="/privacy/" className="hover:text-[#071322]">
+        <nav className="flex flex-wrap gap-x-6 text-base font-bold text-[#637a91]">
+          <Link href="/privacy/" className="inline-flex min-h-11 items-center hover:text-[#071322]">
             Privacy
           </Link>
-          <Link href="/terms/" className="hover:text-[#071322]">
+          <Link href="/terms/" className="inline-flex min-h-11 items-center hover:text-[#071322]">
             Terms
           </Link>
-          <a href="mailto:contact@istack.cc" className="hover:text-[#071322]">
+          <a href="mailto:contact@istack.cc" className="inline-flex min-h-11 items-center hover:text-[#071322]">
             Contact
           </a>
         </nav>

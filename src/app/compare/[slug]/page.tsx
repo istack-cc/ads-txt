@@ -13,6 +13,7 @@ import {
 } from "@/lib/schema";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import "@/components/inner-page/inner-page.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://istack.cc";
 
@@ -86,7 +87,8 @@ export default async function ComparePage({ params }: PageProps) {
       />
       <Nav appsHref="/#apps" />
 
-      <main className="mx-auto w-full max-w-3xl px-5 py-24 lg:px-10">
+      <main className="ist-inner">
+        <div className="ist-inner-col">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-8">
           <ol
@@ -114,7 +116,7 @@ export default async function ComparePage({ params }: PageProps) {
         </nav>
 
         <h1
-          className="mb-4 text-4xl font-semibold leading-tight"
+          className={`mb-4 text-4xl font-semibold leading-tight${article.title.length > 44 ? " ist-h1--long" : ""}`}
           style={{
             fontFamily: "var(--font-display)",
             color: "var(--foreground)",
@@ -227,6 +229,7 @@ export default async function ComparePage({ params }: PageProps) {
             </a>
           </div>
         )}
+        </div>
       </main>
 
       <Footer />

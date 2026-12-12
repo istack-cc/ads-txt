@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Download, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Download, Plus } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
-import { ScreensStrip } from "@/components/app-page/screens-strip";
+import { AppReel } from "@/components/app-page/app-reel";
+import { AppPageMotion, AppRibbon } from "@/components/app-page/app-page-motion";
 import type { App, AppFaq } from "@/data/apps";
 import "@/components/app-page/app-page.css";
 
@@ -266,7 +267,7 @@ function getOfficialSourceLinks(app: App) {
 
 /** Long headings get a smaller phone size so they stay within two lines. */
 function h2Class(text: string) {
-  return text.length > 44 ? "ap-h2 ap-h2--long" : "ap-h2";
+  return text.length > 36 ? "ap-h2 ap-h2--long" : "ap-h2";
 }
 
 /** A body-only block that is really a title line (short, no sentence ending). */
@@ -300,6 +301,22 @@ function StoreButton({
   );
 }
 
+
+type FloatProp = { src: string; kind: "shot" | "icon" };
+
+/** Up to four decorative props around the hero: two screenshot cards, two icon tiles. */
+function getFloats(app: App, relatedApps: App[]): FloatProp[] {
+  const shots = app.screenshots ?? [];
+  const icons = [...relatedApps.map((r) => r.iconUrl), app.iconUrl];
+  const pickIcon = (i: number) => icons[i % icons.length];
+  return [
+    shots[0] ? { src: shots[0], kind: "shot" } : { src: pickIcon(2), kind: "icon" },
+    { src: pickIcon(0), kind: "icon" },
+    shots[1] ? { src: shots[1], kind: "shot" } : { src: pickIcon(3), kind: "icon" },
+    { src: pickIcon(1), kind: "icon" },
+  ];
+}
+
 export function PremiumAppLandingPage({
   app,
   category,
@@ -314,8 +331,7 @@ export function PremiumAppLandingPage({
   jsonLd,
 }: PremiumAppLandingPageProps) {
   const screenshots = app.screenshots ?? [];
-  const heroScreens = screenshots.slice(0, 3);
-  const stripImages = screenshots.map((src, index) => ({
+  const reelImages = screenshots.map((src, index) => ({
     src,
     alt: `${app.name} screenshot ${index + 1}`,
   }));
@@ -326,10 +342,13 @@ export function PremiumAppLandingPage({
   const howToIntro = getHowToIntro(app);
   const labels = getLandingLabels(app, category);
   const officialSourceLinks = getOfficialSourceLinks(app);
+  const floats = getFloats(app, relatedApps);
+  const isDe = app.id === "pokewert" && category.name === "Dienstprogramme";
   const sections = (descSections.length ? descSections : [{ body: app.description }]).slice(
     0,
     getDescriptionSectionLimit(app)
   );
+  const h1Size = app.name.length > 26 ? " ap-h1--xlong" : app.name.length > 18 ? " ap-h1--long" : "";
 
   return (
     <>
@@ -343,43 +362,52 @@ export function PremiumAppLandingPage({
       <Nav />
 
       <main id="main-content" className="ap">
-        {/* Hero: identity, plain facts, one primary action, real screens */}
-        <section className="ap-hero" aria-labelledby="ap-title">
-          <div className="ap-wrap ap-hero-grid">
-            <div className="ap-hero-copy">
-              <nav aria-label="Breadcrumb" className="ap-crumbs ap-in" style={{ "--d": 0 } as CSSProperties}>
-                <ol>
-                  <li>
-                    <Link href="/">{labels.home}</Link>
-                  </li>
-                  <li>
-                    <Link href={`/category/${category.slug}/`}>{category.name}</Link>
-                  </li>
-                  <li aria-current="page">{app.name}</li>
-                </ol>
-              </nav>
+        {/* Stage: one green field, the app in the middle, props drifting around it */}
+        <section className="ap-stage" aria-labelledby="ap-title">
+          <div className="ap-floats" aria-hidden="true">
+            {floats.map((f, i) => (
+              <span key={i} className={`ap-float ap-float--${"abcd"[i]} ap-float--${f.kind}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- decorative prop */}
+                <img src={f.src} alt="" width={f.kind === "shot" ? 270 : 120} height={f.kind === "shot" ? 540 : 120} decoding="async" />
+              </span>
+            ))}
+          </div>
 
+          <div className="ap-stage-inner">
+            <nav aria-label="Breadcrumb" className="ap-crumbs">
+              <ol>
+                <li>
+                  <Link href="/">{labels.home}</Link>
+                </li>
+                <li>
+                  <Link href={`/category/${category.slug}/`}>{category.name}</Link>
+                </li>
+                <li aria-current="page">{app.name}</li>
+              </ol>
+            </nav>
+
+            <div className="ap-hero-copy">
               <Image
                 src={app.iconUrl}
                 alt={`${app.name} icon`}
-                width={88}
-                height={88}
+                width={128}
+                height={128}
                 className="ap-icon ap-in"
-                style={{ "--d": 1 } as CSSProperties}
+                style={{ "--d": 0 } as CSSProperties}
                 priority
                 unoptimized
               />
-              <h1 id="ap-title" className={`ap-h1 ap-in${app.name.length > 18 ? " ap-h1--long" : ""}${app.name.length > 26 ? " ap-h1--xlong" : ""}`} style={{ "--d": 2 } as CSSProperties}>
+              <h1 id="ap-title" className={`ap-h1 ap-in${h1Size}`} style={{ "--d": 1 } as CSSProperties}>
                 {app.name}
               </h1>
-              <p className="ap-sub ap-in" style={{ "--d": 3 } as CSSProperties}>
+              <p className="ap-sub ap-in" style={{ "--d": 2 } as CSSProperties}>
                 {app.subtitle}
               </p>
-              <p className="ap-lede ap-in" style={{ "--d": 4 } as CSSProperties}>
+              <p className="ap-lede ap-in" style={{ "--d": 3 } as CSSProperties}>
                 {app.short_description || app.description}
               </p>
 
-              <dl className="ap-facts ap-in" style={{ "--d": 5 } as CSSProperties}>
+              <dl className="ap-facts ap-in" style={{ "--d": 4 } as CSSProperties}>
                 {stats.map((stat) => (
                   <div key={stat.label}>
                     <dt>{stat.label}</dt>
@@ -388,61 +416,50 @@ export function PremiumAppLandingPage({
                 ))}
               </dl>
 
-              <div className="ap-actions ap-in" style={{ "--d": 6 } as CSSProperties}>
+              <div className="ap-actions ap-in" style={{ "--d": 5 } as CSSProperties}>
                 <StoreButton app={app} href={heroUrl} />
                 <a href="#screens" className="ap-textlink">
                   {labels.viewScreens}
                 </a>
               </div>
             </div>
-
-            <div className="ap-hero-media ap-in" style={{ "--d": 3 } as CSSProperties}>
-              {heroScreens.length > 0 ? (
-                <div className={`ap-hero-screens ap-hero-screens--${heroScreens.length}`}>
-                  {heroScreens.map((src, index) => (
-                    <Image
-                      key={src}
-                      src={src}
-                      alt={`${app.name} screenshot ${index + 1}`}
-                      width={360}
-                      height={760}
-                      className="ap-hero-shot"
-                      priority={index === 0}
-                      unoptimized
-                    />
-                  ))}
-                </div>
-              ) : (
-                <Image
-                  src={app.iconUrl}
-                  alt={`${app.name} icon`}
-                  width={168}
-                  height={168}
-                  className="ap-hero-icon"
-                  unoptimized
-                />
-              )}
-            </div>
           </div>
         </section>
 
-        {/* Screenshot strip */}
+        <AppRibbon id="ap-ribbon" phrase={`${app.name} · ${app.subtitle}`} />
+
+        {/* Screens: Reelmark-style arched reel of the real screenshots */}
         <section id="screens" className="ap-section ap-section--screens" aria-labelledby="ap-screens">
-          <div className="ap-wrap ap-head" data-reveal>
+          <div className="ap-wrap ap-head ap-head--center" data-reveal>
             <h2 id="ap-screens" className={h2Class(screensIntro.title)}>{screensIntro.title}</h2>
             <p className="ap-kicker">{screensIntro.eyebrow}</p>
             <p className="ap-body">{screensIntro.body}</p>
           </div>
-          {stripImages.length > 0 && <ScreensStrip images={stripImages} />}
+          {reelImages.length > 0 ? (
+            <div data-reveal>
+              <AppReel
+                images={reelImages}
+                label={isDe ? `${app.name} Screenshots` : `${app.name} screenshots`}
+                hint={isDe ? "zieh mich" : "drag me"}
+              />
+            </div>
+          ) : (
+            <div className="ap-noshots" data-reveal>
+              <Image src={app.iconUrl} alt={`${app.name} icon`} width={168} height={168} unoptimized />
+            </div>
+          )}
         </section>
 
-        {/* Key features, plain text */}
+        {/* Key features */}
         <section id="proof" className="ap-section" aria-labelledby="ap-features">
           <div className="ap-wrap">
             <h2 id="ap-features" className={h2Class(labels.features)} data-reveal>{labels.features}</h2>
             <ul className="ap-cols">
               {features.map((feature) => (
                 <li key={feature.title} data-reveal>
+                  <span className="ap-dot" aria-hidden="true">
+                    <Check />
+                  </span>
                   <h3 className="ap-h3">{feature.title}</h3>
                   <p className="ap-body">{feature.description}</p>
                 </li>
@@ -452,7 +469,7 @@ export function PremiumAppLandingPage({
         </section>
 
         {lifestyleAssets.length > 0 && (
-          <section className="ap-section" aria-labelledby="ap-lifestyle">
+          <section className="ap-section ap-section--flush" aria-labelledby="ap-lifestyle">
             <div className="ap-wrap ap-split">
               <div className="ap-head" data-reveal>
                 <h2 id="ap-lifestyle" className="ap-h2">Plan sun time with a calmer visual story.</h2>
@@ -486,7 +503,7 @@ export function PremiumAppLandingPage({
               <h2 id="ap-howto" className={h2Class(howToIntro.title)}>{howToIntro.title}</h2>
               <p className="ap-kicker">{howToIntro.eyebrow}</p>
             </div>
-            <ol className="ap-cols">
+            <ol className="ap-steps">
               {howToSteps.map((step) => (
                 <li key={step.name} data-reveal>
                   <h3 className="ap-h3">{step.name}</h3>
@@ -502,7 +519,7 @@ export function PremiumAppLandingPage({
           <div className="ap-wrap ap-split">
             <div className="ap-head ap-sticky" data-reveal>
               <h2 id="ap-about" className="ap-h2">{app.name}</h2>
-              <p className="ap-kicker">
+              <p className="ap-kicker ap-kicker--row">
                 {labels.about} ·{" "}
                 <a href={devUrl} target="_blank" rel="noopener noreferrer" className="ap-link">
                   iStack
@@ -532,7 +549,7 @@ export function PremiumAppLandingPage({
                   <ul className="ap-inline-links">
                     {officialSourceLinks.map((link) => (
                       <li key={link.href}>
-                        <a href={link.href} target="_blank" rel="noopener noreferrer" className="ap-link">
+                        <a href={link.href} target="_blank" rel="noopener noreferrer" className="ap-chip">
                           {link.label}
                           <ArrowUpRight aria-hidden="true" />
                         </a>
@@ -546,7 +563,7 @@ export function PremiumAppLandingPage({
         </section>
 
         {relatedSeoLinks.length > 0 && (
-          <section className="ap-section" aria-labelledby="ap-guides">
+          <section className="ap-section ap-section--flush" aria-labelledby="ap-guides">
             <div className="ap-wrap">
               <h2 id="ap-guides" className="ap-h2" data-reveal>Related guides</h2>
               <ul className="ap-rows">
@@ -565,7 +582,7 @@ export function PremiumAppLandingPage({
         )}
 
         {/* FAQ: native details, readable without JS */}
-        <section id="faq" className="ap-section" aria-labelledby="ap-faq">
+        <section id="faq" className="ap-section ap-section--cream" aria-labelledby="ap-faq">
           <div className="ap-wrap ap-split">
             <div className="ap-head ap-sticky" data-reveal>
               <h2 id="ap-faq" className="ap-h2">{labels.faq}</h2>
@@ -575,7 +592,9 @@ export function PremiumAppLandingPage({
                 <details key={faq.question} data-reveal>
                   <summary>
                     <h3>{faq.question}</h3>
-                    <Plus className="ap-faq-icon" aria-hidden="true" />
+                    <span className="ap-faq-icon" aria-hidden="true">
+                      <Plus />
+                    </span>
                   </summary>
                   <p className="ap-body">{faq.answer}</p>
                 </details>
@@ -589,12 +608,12 @@ export function PremiumAppLandingPage({
             <div className="ap-wrap">
               <div className="ap-related-head" data-reveal>
                 <h2 id="ap-more" className="ap-h2 ap-h2--sm">{labels.more}</h2>
-                <Link href={`/category/${category.slug}/`} className="ap-link">
+                <Link href={`/category/${category.slug}/`} className="ap-chip">
                   {labels.seeAll}
                   <ArrowUpRight aria-hidden="true" />
                 </Link>
               </div>
-              <ul className="ap-related">
+              <ul className="ap-related" data-reveal>
                 {relatedApps.slice(0, 6).map((related) => (
                   <li key={related.id}>
                     <Link href={`/apps/${related.id}/`} className="ap-related-item">
@@ -614,17 +633,30 @@ export function PremiumAppLandingPage({
           </section>
         )}
 
-        {/* Closing call to action */}
+        {/* Closing green band: one action */}
+        <div className="ap-wave" aria-hidden="true">
+          <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMid slice">
+            <path className="ap-wave-fill" d="M-80 150 C 140 60, 330 40, 560 110 S 980 250, 1180 170 S 1420 40, 1540 80 L1540 -20 L-80 -20 Z" />
+            <path className="ap-wave-line" d="M-80 150 C 140 60, 330 40, 560 110 S 980 250, 1180 170 S 1420 40, 1540 80" />
+          </svg>
+        </div>
         <section className="ap-cta" aria-labelledby="ap-ready">
           <div className="ap-wrap ap-cta-inner" data-reveal>
-            <div>
-              <h2 id="ap-ready" className={h2Class(labels.ready)}>{labels.ready}</h2>
-              <p className="ap-cta-body">{labels.readyBody}</p>
-            </div>
+            <Image
+              src={app.iconUrl}
+              alt=""
+              width={96}
+              height={96}
+              className="ap-cta-icon"
+              unoptimized
+            />
+            <h2 id="ap-ready" className={h2Class(labels.ready)}>{labels.ready}</h2>
+            <p className="ap-cta-body">{labels.readyBody}</p>
             <StoreButton app={app} href={footerUrl} tone="light" />
           </div>
         </section>
       </main>
+      <AppPageMotion />
 
       <Footer />
     </>

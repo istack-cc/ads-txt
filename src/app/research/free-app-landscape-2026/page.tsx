@@ -9,6 +9,7 @@ import {
 } from "@/lib/schema";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import "@/components/inner-page/inner-page.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://istack.cc";
 const RECENCY_REFERENCE_TIME = new Date("2026-05-20T00:00:00.000Z").getTime();
@@ -208,7 +209,8 @@ export default function ResearchPage() {
       />
       <Nav appsHref="/#apps" />
 
-      <main className="mx-auto w-full max-w-3xl px-5 py-24 lg:px-10">
+      <main className="ist-inner">
+        <div className="ist-inner-col">
         <nav aria-label="Breadcrumb" className="mb-8">
           <ol
             className="flex flex-wrap items-center gap-1.5 text-xs"
@@ -231,15 +233,8 @@ export default function ResearchPage() {
           </ol>
         </nav>
 
-        <p
-          className="mb-3 text-[11px] font-bold uppercase tracking-wider"
-          style={{ color: "var(--accent)", fontFamily: "var(--font-outfit)" }}
-        >
-          iStack Research — April 2026
-        </p>
-
         <h1
-          className="mb-4 text-4xl font-semibold leading-tight"
+          className="mb-3 text-4xl font-semibold leading-tight"
           style={{
             fontFamily: "var(--font-display)",
             color: "var(--foreground)",
@@ -249,6 +244,13 @@ export default function ResearchPage() {
         >
           The free Android & iOS app landscape in 2026
         </h1>
+
+        <p
+          className="mb-4 text-sm font-medium"
+          style={{ color: "var(--ist-stage)", fontFamily: "var(--font-outfit)" }}
+        >
+          iStack Research — April 2026
+        </p>
 
         <p
           className="mb-6 text-base italic"
@@ -513,7 +515,7 @@ export default function ResearchPage() {
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/apps/${a.id}/`}
-                    className="text-base font-semibold hover:underline underline-offset-4"
+                    className="ist-hit text-base font-semibold hover:underline underline-offset-4"
                     style={{
                       color: "var(--foreground)",
                       fontFamily: "var(--font-outfit)",
@@ -720,6 +722,7 @@ export default function ResearchPage() {
         >
           Published {PUBLISHED}. Analysis by iStack. Licensed CC BY 4.0.
         </p>
+        </div>
       </main>
 
       <Footer />

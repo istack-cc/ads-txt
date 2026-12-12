@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import "@/components/inner-page/inner-page.css";
 import { SUPPORT_EMAIL } from "@/data/apps";
 
 export const metadata: Metadata = {
@@ -13,7 +14,8 @@ export default function PrivacyPage() {
   return (
     <>
       <Nav appsHref="/#apps" />
-      <main className="mx-auto max-w-3xl px-6 py-24 lg:px-10">
+      <main className="ist-inner">
+        <div className="ist-inner-col">
         <h1
           className="mb-2 text-4xl font-semibold"
           style={{
@@ -225,6 +227,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
         </div>
+        </div>
       </main>
       <Footer />
     </>
@@ -280,7 +283,7 @@ function ExtLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline underline-offset-2"
+      className="ist-hit underline underline-offset-2"
       style={{ color: "var(--accent)" }}
     >
       {children}

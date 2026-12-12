@@ -170,7 +170,7 @@ function StickyAttestationCard({
                 unoptimized
               />
             </motion.div>
-            <div className="absolute left-4 top-4 rounded-full bg-white/92 px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-[#0a84ff] shadow-sm backdrop-blur">
+            <div className="absolute left-4 top-4 rounded-full bg-white/92 px-4 py-2 text-sm font-bold text-[#0a6fd6]">
               Attestation {String(index + 1).padStart(2, "0")}
             </div>
           </div>
@@ -188,7 +188,7 @@ function StickyAttestationCard({
                 &quot;{card.quote}&quot;
               </p>
             </div>
-            <p className="mt-12 text-sm font-black uppercase tracking-[0.18em] text-[#08a852]">
+            <p className="mt-12 text-base font-bold text-[#067a3c]">
               {card.person}
             </p>
           </div>

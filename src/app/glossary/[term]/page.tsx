@@ -12,6 +12,7 @@ import {
 } from "@/lib/schema";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import "@/components/inner-page/inner-page.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://istack.cc";
 
@@ -83,7 +84,8 @@ export default async function GlossaryPage({ params }: PageProps) {
       />
       <Nav appsHref="/#apps" />
 
-      <main className="mx-auto w-full max-w-3xl px-5 py-24 lg:px-10">
+      <main className="ist-inner">
+        <div className="ist-inner-col">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-8">
           <ol
@@ -100,15 +102,8 @@ export default async function GlossaryPage({ params }: PageProps) {
           </ol>
         </nav>
 
-        <p
-          className="mb-3 text-xs font-semibold uppercase tracking-wider"
-          style={{ color: "var(--accent)", fontFamily: "var(--font-outfit)" }}
-        >
-          {entry.category} · Glossary
-        </p>
-
         <h1
-          className="mb-6 text-4xl font-semibold leading-tight"
+          className={`mb-3 text-4xl font-semibold leading-tight${entry.name.length > 32 ? " ist-h1--long" : ""}`}
           style={{
             fontFamily: "var(--font-display)",
             color: "var(--foreground)",
@@ -117,6 +112,13 @@ export default async function GlossaryPage({ params }: PageProps) {
         >
           What is {entry.name}?
         </h1>
+
+        <p
+          className="mb-6 text-sm font-medium"
+          style={{ color: "var(--ist-stage)", fontFamily: "var(--font-outfit)" }}
+        >
+          {entry.category} · Glossary
+        </p>
 
         <p
           className="mb-10 text-base leading-relaxed"
@@ -195,6 +197,7 @@ export default async function GlossaryPage({ params }: PageProps) {
             </div>
           </section>
         )}
+        </div>
       </main>
 
       <Footer />
