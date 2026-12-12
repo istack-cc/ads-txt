@@ -1,9 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Lenis from "lenis";
 import type { HomeApp, HomeCategory } from "./types";
-import type { Pose, ScreenArt } from "./phone-stage";
+import type { Pose, ScreenArt, StageQuality } from "./phone-stage";
+import { preload } from "react-dom";
+
+/* Same values as phone-stage.ts (kept here so this module does not pull three.js into the first bundle). */
+const REST_ROLL = 7;
+const REST_PITCH = 6;
 import "./phone-story.css";
 
 interface Props {
@@ -17,30 +23,82 @@ interface Props {
   iosUrl: string;
 }
 
-/* Poses measured against the Butterly reference, retuned for a tall phone. */
-const POSES: Pose[] = [
-  { x: 0.5, y: 0.45, h: 0.6, roll: 7, pitch: 6 },
-  { x: 0.72, y: 0.55, h: 0.7, roll: 12, pitch: 8 },
-  { x: 0.28, y: 0.5, h: 0.7, roll: -6, pitch: -4 },
-  { x: 0.7, y: 0.53, h: 0.68, roll: 16, pitch: -10 },
-];
-const SMALL_POSES: Pose[] = [
-  { x: 0.6, y: 0.33, h: 0.34, roll: 7, pitch: 6 },
-  { x: 0.66, y: 0.8, h: 0.3, roll: 12, pitch: 8 },
-  { x: 0.36, y: 0.8, h: 0.3, roll: -6, pitch: -4 },
-  { x: 0.64, y: 0.8, h: 0.3, roll: 16, pitch: -10 },
-];
+/* Poses: where the phone sits per section (viewport fractions). Tilt is the same everywhere: scrolling moves
+   and scales the phone between sections but never rotates it. */
+const pose = (x: number, y: number, h: number): Pose => ({ x, y, h, roll: REST_ROLL, pitch: REST_PITCH });
+const POSES: Pose[] = [pose(0.5, 0.46, 0.64), pose(0.72, 0.55, 0.7), pose(0.28, 0.5, 0.7), pose(0.7, 0.53, 0.68)];
+/* Phones: hero phone sits right of the vertical headline; in the story it parks under the copy. */
+const SMALL_POSES: Pose[] = [pose(0.6, 0.4, 0.44), pose(0.7, 0.84, 0.24), pose(0.3, 0.84, 0.24), pose(0.7, 0.84, 0.24)];
 
+const SMALL_MQ = "(max-width: 819px) and (max-aspect-ratio: 4/3), (max-aspect-ratio: 4/5)";
+
+/**
+ * On phones the story copy sits on top and the phone parks in whatever room is left under it,
+ * so long copy on short screens never ends up behind the phone. Also places the grab areas.
+ */
+function fitSmallPoses(root: HTMLElement, vh: number): Pose[] {
+  const poses = SMALL_POSES.map((p) => ({ ...p }));
+  const secs = Array.from(root.querySelectorAll<HTMLElement>("[data-pose]"));
+  secs.forEach((sec, i) => {
+    if (i === 0) return;
+    const copy = sec.querySelector<HTMLElement>(".ps-copy");
+    const spin = sec.querySelector<HTMLElement>(".ps-spin");
+    if (!copy) return;
+    const bottom = copy.getBoundingClientRect().bottom - sec.getBoundingClientRect().top;
+    const room = Math.max(0, vh - bottom - 12);
+    const h = Math.min(0.28, Math.max(0.15, (room * 0.86) / vh));
+    const y = Math.min(1 - h / 2 - 0.02, (bottom + 12 + room / 2) / vh);
+    poses[i].h = h;
+    poses[i].y = y;
+    spin?.style.setProperty("--sy", y.toFixed(3));
+    spin?.style.setProperty("--sh", h.toFixed(3));
+  });
+  return poses;
+}
+
+/**
+ * Poster: a render of the 3D phone at its hero pose and rest angle (public/models/phone-hero.webp, 47 KB).
+ * It is in the HTML, so the phone shows at first paint; the WebGL canvas cross-fades over it once the model
+ * has drawn its first frame. Weak devices and no-WebGL browsers just keep the poster.
+ */
+const POSTER_SRC = "/models/phone-hero.webp";
 const FLOAT_SLOTS = ["ps-float--a", "ps-float--b", "ps-float--c", "ps-float--d"];
-type Platform = "all" | "android" | "ios";
 
 function art(app: HomeApp, shot = 0): ScreenArt {
   return { screen: app.screenshots[shot] ?? app.screenshots[0] ?? app.iconUrl, icon: app.iconUrl, name: app.name };
 }
 
-function onPlatform(app: HomeApp, p: Platform) {
-  if (p === "all") return true;
-  return app.platform === p || app.platform === "both";
+type Mode = "pending" | "gl" | "static";
+
+/**
+ * Picks 3D or the still picture, and a render budget. Weak = no WebGL2, data saver,
+ * or few cores together with little memory (deviceMemory is Chromium-only; unknown counts as fine).
+ */
+function pickRender(): { mode: "gl" | "static"; quality: StageQuality } {
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const smallScreen = Math.min(window.innerWidth, window.innerHeight) < 600;
+  const cores = nav.hardwareConcurrency || 8;
+  const quality: StageQuality = {
+    // Phones draw at most 1.5x; dynamic resolution in PhoneStage drops further if frames run long.
+    dprCap: coarse || smallScreen ? 1.5 : 2,
+    // At a 1.5x cap on a 3x screen, MSAA is what keeps the phone's edge clean, so it stays on
+    // except on mid/low-end touch devices, where fill rate matters more.
+    antialias: !(coarse && cores <= 6),
+    envSize: coarse || smallScreen ? 128 : 256,
+  };
+  let gl2 = false;
+  try {
+    const c = document.createElement("canvas");
+    const ctx = c.getContext("webgl2");
+    gl2 = !!ctx;
+    ctx?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch {
+    gl2 = false;
+  }
+  const mem = nav.deviceMemory ?? 8;
+  const weak = !gl2 || nav.connection?.saveData === true || (cores <= 4 && mem <= 4);
+  return { mode: weak ? "static" : "gl", quality };
 }
 
 export function PhoneStory({
@@ -58,15 +116,15 @@ export function PhoneStory({
   const stageRef = useRef<import("./phone-stage").PhoneStage | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const ribbonRef = useRef<SVGTextPathElement>(null);
-  const [platform, setPlatform] = useState<Platform>("all");
-  const [active, setActive] = useState(0);
-  const [booted, setBooted] = useState(false);
+  const [mode, setMode] = useState<Mode>("pending");
 
   const floats = heroApps.slice(0, 4);
-  const thumbs = useMemo(() => heroApps.filter((a) => onPlatform(a, platform)).slice(0, 3), [heroApps, platform]);
-  const current = thumbs[Math.min(active, thumbs.length - 1)] ?? heroApps[0];
 
-  // Boot three.js + Lenis once
+  // The poster downloads with the HTML (React hoists this into <head>). The model and decoder are preloaded by
+  // PHONE_PRELOAD_SCRIPT (phone-preload.ts, inlined by page.tsx), only on devices that will actually run the 3D.
+  preload(POSTER_SRC, { as: "image", fetchPriority: "high" });
+
+  // One rAF loop for Lenis, the ribbon and the phone; three.js loads after first paint.
   useEffect(() => {
     const canvas = canvasRef.current;
     const root = rootRef.current;
@@ -80,6 +138,8 @@ export function PhoneStory({
     let ribbonLen = 0;
     let ribbonOff = 0;
     let lastNow = 0;
+    let ribbonOn = true;
+    let storyOn = true;
     const measureRibbon = () => {
       const tp = ribbonRef.current;
       if (!tp) return;
@@ -93,67 +153,111 @@ export function PhoneStory({
 
     let stage: import("./phone-stage").PhoneStage | null = null;
     let cancelled = false;
-    const onResize = () => {
-      stage?.resize();
-      measureRibbon();
+    let raf = 0;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      lenis?.raf(now);
+      const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
+      lastNow = now;
+      if (!reduced && ribbonOn && ribbonLen > 0 && ribbonRef.current) {
+        ribbonOff = (ribbonOff - 70 * dt) % ribbonLen;
+        ribbonRef.current.setAttribute("startOffset", String(ribbonOff));
+      }
+      if (stage && storyOn) stage.frame(now, window.scrollY);
     };
-    (async () => {
-      const { PhoneStage } = await import("./phone-stage");
-      if (cancelled) return;
+    raf = requestAnimationFrame(loop);
+
+    // Pause the phone when the story is off screen or the tab is hidden.
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === root) storyOn = e.isIntersecting;
+        else ribbonOn = e.isIntersecting;
+      }
+      if (stage) stage.visible = storyOn && !document.hidden;
+    });
+    io.observe(root);
+    const ribbonSvg = root.querySelector(".ps-ribbon");
+    if (ribbonSvg) io.observe(ribbonSvg);
+    const onVis = () => {
+      if (stage) stage.visible = storyOn && !document.hidden;
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    const toStatic = () => {
+      stage?.dispose();
+      stage = null;
+      stageRef.current = null;
+      setMode("static");
+    };
+
+    // No idle wait or artificial delay: three.js and the model load straight away, the poster covers the gap.
+    void (async () => {
+      const pick = pickRender();
+      if (pick.mode === "static") {
+        setMode("static");
+        return;
+      }
       try {
+        const { PhoneStage } = await import("./phone-stage");
+        if (cancelled) return;
         stage = new PhoneStage(canvas, {
           reduced,
-          onFrame: (now) => {
-            lenis?.raf(now);
-            const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
-            lastNow = now;
-            if (!reduced && ribbonLen > 0 && ribbonRef.current) {
-              ribbonOff = (ribbonOff - 70 * dt) % ribbonLen;
-              ribbonRef.current.setAttribute("startOffset", String(ribbonOff));
-            }
-          },
+          quality: pick.quality,
+          onSlow: toStatic,
+          onFirstFrame: () => setMode("gl"),
         });
       } catch {
-        // No WebGL: the page still reads; the phone is simply absent.
-        setBooted(true);
-        root.classList.add("ps-booted");
+        toStatic();
         return;
       }
       stageRef.current = stage;
       const anchors = Array.from(root.querySelectorAll<HTMLElement>("[data-pose]"));
       const arts = [art(heroApps[0]), ...sectionApps.slice(0, 3).map((a) => art(a, 1))];
-      stage.setAnchors(anchors, POSES, SMALL_POSES, arts);
-      const failsafe = new Promise((r) => setTimeout(r, 1800));
-      await Promise.race([stage.ready(), failsafe]);
-      if (cancelled) return;
-      stage.run(() => window.scrollY);
-      stage.startIntro();
-      setBooted(true);
-      root.classList.add("ps-booted");
+      stage.setAnchors(anchors, POSES, fitSmallPoses(root, canvas.clientHeight || window.innerHeight), arts);
+      await stage.ready();
+      if (cancelled || !stage) return;
+      stage.visible = storyOn && !document.hidden;
+      stage.show();
     })();
-    const bootFailsafe = window.setTimeout(() => {
-      setBooted(true);
-      root.classList.add("ps-booted");
-    }, 6000);
+
+    const small = window.matchMedia(SMALL_MQ);
+    let refit = 0;
+    const onResize = () => {
+      stage?.resize();
+      measureRibbon();
+      cancelAnimationFrame(refit);
+      refit = requestAnimationFrame(() => {
+        if (!stage) return;
+        const anchors = Array.from(root.querySelectorAll<HTMLElement>("[data-pose]"));
+        const poses = small.matches ? fitSmallPoses(root, canvas.clientHeight || window.innerHeight) : SMALL_POSES;
+        stage.setAnchors(anchors, POSES, poses, stage.currentArts());
+      });
+    };
     window.addEventListener("resize", onResize);
     const ro = new ResizeObserver(() => stage?.measure());
     ro.observe(document.body);
+    // Phones: the vertical headline stands on top of the hero foot, whatever height the foot wraps to.
+    const hero = root.querySelector<HTMLElement>(".ps-hero");
+    const foot = root.querySelector<HTMLElement>(".ps-foot");
+    const footRo = new ResizeObserver(() => {
+      if (hero && foot) hero.style.setProperty("--foot-h", `${Math.round(foot.offsetHeight)}px`);
+    });
+    if (foot) footRo.observe(foot);
     return () => {
       cancelled = true;
-      window.clearTimeout(bootFailsafe);
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(refit);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("resize", onResize);
       ro.disconnect();
+      footRo.disconnect();
       stage?.dispose();
       lenis?.destroy();
       lenisRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Hero screen follows the selected thumbnail
-  useEffect(() => {
-    if (current) stageRef.current?.setArt(0, art(current));
-  }, [current, booted]);
 
   // Section copy reveals
   useEffect(() => {
@@ -169,7 +273,7 @@ export function PhoneStory({
           }
         }
       },
-      { threshold: 0.45 }
+      { threshold: 0.3 }
     );
     blocks.forEach((b) => io.observe(b));
     return () => io.disconnect();
@@ -189,47 +293,63 @@ export function PhoneStory({
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // Drag handle spins the phone
-  const dragRef = useRef<{ x: number } | null>(null);
-  const onHandleDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+  // Grab the phone itself to spin it. Horizontal drags spin; touch keeps native vertical scrolling (touch-action: pan-y).
+  const dragRef = useRef<{ x: number; t: number; id: number } | null>(null);
+  const onSpinDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (!stageRef.current || (e.pointerType === "mouse" && e.button !== 0)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = { x: e.clientX };
+    dragRef.current = { x: e.clientX, t: e.timeStamp, id: e.pointerId };
+    stageRef.current.grab(true);
+    e.currentTarget.classList.add("is-grabbing");
   };
-  const onHandleMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const onSpinMove = (e: React.PointerEvent<HTMLElement>) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const dt = e.timeStamp - d.t;
+    d.x = e.clientX;
+    d.t = e.timeStamp;
+    stageRef.current?.drag(dx, dt);
+  };
+  const onSpinUp = (e: React.PointerEvent<HTMLElement>) => {
     if (!dragRef.current) return;
-    const dx = e.clientX - dragRef.current.x;
-    dragRef.current.x = e.clientX;
-    stageRef.current?.drag(dx);
-  };
-  const onHandleUp = () => {
     dragRef.current = null;
+    stageRef.current?.grab(false);
+    e.currentTarget.classList.remove("is-grabbing");
   };
-  const onHandleKey = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowLeft") stageRef.current?.nudge(-1);
-    if (e.key === "ArrowRight") stageRef.current?.nudge(1);
+  const onSpinKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stageRef.current?.nudge(-1);
+    }
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stageRef.current?.nudge(1);
+    }
   };
-
-  const step = (dir: number) => {
-    stageRef.current?.nudge(dir);
-    if (!thumbs.length) return;
-    setActive((i) => (i + dir + thumbs.length) % thumbs.length);
+  const spinProps = {
+    onPointerDown: onSpinDown,
+    onPointerMove: onSpinMove,
+    onPointerUp: onSpinUp,
+    onPointerCancel: onSpinUp,
+    onLostPointerCapture: onSpinUp,
   };
 
   const [s2, s3, s4] = sectionApps;
 
   return (
-    <div ref={rootRef} className={`ps-root${booted ? " ps-booted" : ""}`}>
+    <div ref={rootRef} className={`ps-root ps-mode-${mode}`}>
       <canvas ref={canvasRef} className="ps-gl" aria-hidden="true" />
 
       {/* ───────── Hero ───────── */}
       <section className="ps-sec ps-hero" data-pose aria-labelledby="hero-heading">
         <header className="ps-nav ps-ui">
-          <a href="/" className="ps-logo" aria-label="iStack home">
+          <Link href="/" className="ps-logo" aria-label="iStack home">
             iStack
             <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
               <path d="M2 11 C60 3 120 2 198 6 C140 5 70 7 6 13 Z" fill="currentColor" />
             </svg>
-          </a>
+          </Link>
           <nav className="ps-nav__mid" aria-label="Main navigation">
             <a href="#shelf" className="ps-pill ps-pill--light">
               All apps
@@ -264,98 +384,50 @@ export function PhoneStory({
           </a>
         ))}
 
-        <svg className="ps-ring ps-ui" viewBox="0 0 900 130" preserveAspectRatio="none" aria-hidden="true">
-          <ellipse cx="450" cy="65" rx="447" ry="62" />
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="ps-poster"
+          src={POSTER_SRC}
+          alt=""
+          width={700}
+          height={1250}
+          fetchPriority="high"
+          decoding="async"
+          aria-hidden="true"
+        />
+
         <button
           type="button"
-          className="ps-handle ps-ui"
-          aria-label="Spin the phone (drag, or use the arrow keys)"
-          onPointerDown={onHandleDown}
-          onPointerMove={onHandleMove}
-          onPointerUp={onHandleUp}
-          onPointerCancel={onHandleUp}
-          onKeyDown={onHandleKey}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M7.5 5.5 3 10l4.5 4.5zM12.5 5.5 17 10l-4.5 4.5z" fill="currentColor" />
-          </svg>
-        </button>
+          className="ps-spin ps-spin--0"
+          tabIndex={mode === "gl" ? 0 : -1}
+          aria-hidden={mode !== "gl"}
+          aria-label="Turn the phone: drag sideways, or use the arrow keys"
+          onKeyDown={onSpinKey}
+          {...spinProps}
+        />
 
-        <div className="ps-thumbs ps-ui" role="group" aria-label="Show an app on the phone">
-          {thumbs.map((app, i) => (
-            <button
-              key={app.id}
-              type="button"
-              className={`ps-thumb${i === Math.min(active, thumbs.length - 1) ? " is-on" : ""}`}
-              aria-pressed={i === Math.min(active, thumbs.length - 1)}
-              aria-label={`Show ${app.name}`}
-              onClick={() => setActive(i)}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={app.iconUrl} alt="" width={80} height={80} decoding="async" />
-            </button>
-          ))}
+        <div className="ps-foot ps-ui">
+          <p className="ps-lede">
+            {totalApps} small, free Android and iPhone tools for photos, documents, fitness and everyday fixes. No
+            account needed.
+          </p>
+          <div className="ps-stat">
+            <p className="ps-price" aria-label={`${totalApps} apps`}>
+              {totalApps}
+              <small>apps</small>
+            </p>
+            <p className="ps-facts">
+              <span>{avgRating}★ rating</span>
+              <span>{installsLabel} installs</span>
+              <span>free</span>
+            </p>
+          </div>
         </div>
-
-        <p className="ps-lede ps-ui">
-          {totalApps} small, free Android and iPhone tools for photos, documents, fitness and everyday fixes. No account
-          needed.
-        </p>
-
-        <p className="ps-price ps-ui" aria-label={`${totalApps} apps`}>
-          {totalApps}
-          <small>apps</small>
-        </p>
-        <p className="ps-facts ps-ui">
-          <span>{avgRating}★</span>
-          <span>{installsLabel}</span>
-          <span>free</span>
-        </p>
-
-        <div className="ps-arrows ps-ui">
-          <button type="button" className="ps-arrow" aria-label="Previous app" onClick={() => step(-1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </button>
-          <button type="button" className="ps-arrow ps-arrow--solid" aria-label="Next app" onClick={() => step(1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-
-        <div className="ps-chips ps-ui" role="group" aria-label="Platform">
-          {(
-            [
-              ["all", "All"],
-              ["android", "Android"],
-              ["ios", "iPhone"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={`ps-chip${platform === key ? " is-on" : ""}`}
-              aria-pressed={platform === key}
-              onClick={() => {
-                setPlatform(key);
-                setActive(0);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <a href="#shelf" className="ps-cta ps-ui">
-          Browse apps
-        </a>
       </section>
 
       {/* ───────── Section 2: categories ───────── */}
       <section id="jobs" className="ps-sec ps-s2" data-pose aria-labelledby="jobs-heading">
+        <div className="ps-spin ps-spin--1" aria-hidden="true" {...spinProps} />
         <svg className="ps-ribbon" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
           <path id="ps-ribbon-path" d="M-260 70 C 120 30, 380 210, 760 190 S 1300 40, 1700 70" />
           <text dy="27">
@@ -386,6 +458,7 @@ export function PhoneStory({
 
       {/* ───────── Section 3: principles ───────── */}
       <section className="ps-sec ps-s3" data-pose aria-labelledby="calm-heading">
+        <div className="ps-spin ps-spin--2" aria-hidden="true" {...spinProps} />
         <div className="ps-copy ps-copy--right">
           <h2 id="calm-heading">No account. No clutter.</h2>
           <p>
@@ -415,8 +488,9 @@ export function PhoneStory({
 
       {/* ───────── Section 4: stores ───────── */}
       <section className="ps-sec ps-s4" data-pose aria-labelledby="stores-heading">
+        <div className="ps-spin ps-spin--3" aria-hidden="true" {...spinProps} />
         <div className="ps-copy ps-copy--left">
-          <h2 id="stores-heading">On Google Play and the App Store.</h2>
+          <h2 id="stores-heading">In both app stores.</h2>
           <p>
             {installsLabel} installs and a {avgRating} average rating across both stores. Every listing links back
             here, so you always land on the real app.

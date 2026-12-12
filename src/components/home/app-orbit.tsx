@@ -287,7 +287,52 @@ export function AppOrbit({
   const buildRing = useCallback(() => {
     const s = sim.current!;
     const { W, H, T, phone: ph } = s;
-    const rx = ph ? 0.5 * W : 0.42 * W;
+    if (ph) {
+      // Phones: a conveyor in the free bands above and below the copy, turning off screen at the sides,
+      // so no tile ever sits on the headline, the text or the chips.
+      const sec = sectionRef.current;
+      const copy = copyRef.current;
+      let cTop = H * 0.3;
+      let cBot = H * 0.72;
+      if (sec && copy) {
+        const sr = sec.getBoundingClientRect();
+        const cr = copy.getBoundingClientRect();
+        cTop = cr.top - sr.top;
+        cBot = cr.bottom - sr.top;
+      }
+      const yT = Math.max(76 + T * 0.45, (76 + cTop) / 2);
+      const yB = Math.min(H - 72 - T * 0.45, (cBot + H - 72) / 2);
+      const x0 = -0.75 * T;
+      const x1 = W + 0.75 * T;
+      const r = Math.max(1, Math.min((yB - yT) / 2, T));
+      const pts: [number, number][] = [];
+      const arc = (ax: number, ay: number, a0: number) => {
+        for (let k = 0; k <= 8; k++) {
+          const a = a0 + (k / 8) * (Math.PI / 2);
+          pts.push([ax + Math.cos(a) * r, ay + Math.sin(a) * r]);
+        }
+      };
+      pts.push([W / 2, yT]);
+      arc(x1 - r, yT + r, -Math.PI / 2);
+      arc(x1 - r, yB - r, 0);
+      arc(x0 + r, yB - r, Math.PI / 2);
+      arc(x0 + r, yT + r, Math.PI);
+      pts.push([W / 2, yT]);
+      const cum = [0];
+      for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+      const tot = cum[cum.length - 1];
+      let j = 1;
+      for (let k = 0; k <= RING_N; k++) {
+        const L = (k / RING_N) * tot;
+        while (j < cum.length - 1 && cum[j] < L) j++;
+        const f = (L - cum[j - 1]) / (cum[j] - cum[j - 1] || 1);
+        s.ringX[k] = pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * f;
+        s.ringY[k] = pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * f;
+        s.ringL[k] = L;
+      }
+      return;
+    }
+    const rx = 0.42 * W;
     const ry = 0.4 * H;
     const cx = W / 2;
     const cy = H * 0.5;
@@ -515,7 +560,7 @@ export function AppOrbit({
         let sc = 1;
         // top-centre clearance
         const dx = Math.abs(x - cx);
-        if (y < cy && dx < 0.2 * W) {
+        if (!s.phone && y < cy && dx < 0.2 * W) {
           let w = 1 - dx / (0.2 * W);
           w = w * w * (3 - 2 * w);
           y -= w * (0.02 * H + 0.1 * T);
@@ -630,9 +675,12 @@ export function AppOrbit({
       sec.style.setProperty("--ao-t", `${T}px`);
       setPhone(ph);
       setBaseH(H);
-      if (first) buildRing();
+      if (first || ph) buildRing();
     };
     measure();
+    document.fonts?.ready.then(() => {
+      if (s.phone) buildRing();
+    });
     for (const b of s.bodies) {
       b.p.x = s.W / 2;
       b.p.y = s.H * 0.48;

@@ -12,6 +12,16 @@ export interface Pose {
   pitch: number;
 }
 
+/** Render quality picked by the caller from the device (see phone-story.tsx). */
+export interface StageQuality {
+  /** Upper bound for devicePixelRatio. */
+  dprCap: number;
+  /** MSAA on the default framebuffer. Off on dense phone screens, where it is costly and barely visible. */
+  antialias: boolean;
+  /** PMREM cube size for the studio reflections (256 is three's default). */
+  envSize: number;
+}
+
 export interface ScreenArt {
   screen: string;
   icon: string;
@@ -23,11 +33,15 @@ const BODY_H = 1.6;
 const SCREEN_W = 0.68;
 const SCREEN_H = 1.491;
 const FOV = 26;
+/** Rest angle (radians about Y): a 3/4 view of the screen. public/models/phone-hero.webp is rendered at this angle. */
+export const REST_YAW = -0.42;
+/** Fixed tilt shared by every pose; scrolling never rotates the phone. */
+export const REST_ROLL = 7;
+export const REST_PITCH = 6;
 const CAM_Z = 10;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -79,22 +93,43 @@ export class PhoneStage {
   private shownArt = "";
   private pose: Pose | null = null;
   private speed = 0;
-  private nudgeLeft = 0;
-  private raf = 0;
   private last = 0;
-  private start = 0;
-  private introAt = -1;
+  private shown = false;
+  private firstFrameDone = false;
+  private onFirstFrame?: () => void;
   private reduced: boolean;
-  private onFrame?: (now: number) => void;
   private disposed = false;
   private modelReady: Promise<void> = Promise.resolve();
+  private dpr: number;
+  private dprMin: number;
+  private frameCount = 0;
+  private winFrames = 0;
+  private winSlow = 0;
+  private winVerySlow = 0;
+  private onSlow?: () => void;
+  private size = { w: 0, h: 0 };
+  private grabbed = false;
+  /** Set false (off screen / tab hidden) to skip rendering; the caller keeps the single rAF loop. */
   visible = true;
 
-  constructor(private canvas: HTMLCanvasElement, opts: { reduced: boolean; onFrame?: (now: number) => void }) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    opts: { reduced: boolean; quality: StageQuality; onSlow?: () => void; onFirstFrame?: () => void }
+  ) {
     this.reduced = opts.reduced;
-    this.onFrame = opts.onFrame;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.onSlow = opts.onSlow;
+    this.onFirstFrame = opts.onFirstFrame;
+    const q = opts.quality;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: q.antialias,
+      alpha: true,
+      powerPreference: "high-performance",
+      stencil: false,
+    });
+    this.dpr = Math.min(window.devicePixelRatio || 1, q.dprCap);
+    this.dprMin = Math.min(1, this.dpr);
+    this.renderer.setPixelRatio(this.dpr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.1;
@@ -102,8 +137,12 @@ export class PhoneStage {
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
     this.camera.position.set(0, 0, CAM_Z);
 
+    // Studio reflections are baked once; the generator and the room scene are freed right after.
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const room = new RoomEnvironment();
+    this.scene.environment = pmrem.fromScene(room, 0.04, 0.1, 100, { size: q.envSize }).texture;
+    room.dispose();
+    pmrem.dispose();
     const key = new THREE.DirectionalLight(0xffffff, 1.3);
     key.position.set(2, 3, 4);
     const rim = new THREE.DirectionalLight(0xbff5d6, 1.0);
@@ -119,13 +158,13 @@ export class PhoneStage {
     for (const t of [this.screenTex, this.backTex]) {
       t.colorSpace = THREE.SRGBColorSpace;
       t.flipY = false;
-      t.anisotropy = 4;
+      t.anisotropy = q.dprCap > 1.5 ? 4 : 2;
     }
     this.paintBlank();
     this.build();
     this.scene.add(this.place);
     this.place.add(this.spin);
-    this.spin.rotation.y = -0.5;
+    this.spin.rotation.y = REST_YAW;
     this.place.visible = false;
     this.resize();
   }
@@ -228,13 +267,23 @@ export class PhoneStage {
     this.measure();
   }
 
-  setArt(index: number, art: ScreenArt) {
-    this.arts[index] = art;
+  currentArts() {
+    return this.arts.slice();
   }
 
   /** Returns a promise that resolves when the first art is painted. */
   ready() {
-    return Promise.all([this.modelReady, this.arts[0] ? this.paint(this.arts[0]) : null]).then(() => undefined);
+    return Promise.all([this.modelReady, this.arts[0] ? this.paint(this.arts[0]) : null])
+      .then(() => {
+        // Compile shaders off the main thread where the browser supports it (KHR_parallel_shader_compile),
+        // instead of a long task on the first rendered frame.
+        if (this.disposed) return;
+        this.place.visible = true;
+        return this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
+      })
+      .then(() => {
+        if (!this.shown) this.place.visible = false;
+      });
   }
 
   measure() {
@@ -242,31 +291,45 @@ export class PhoneStage {
     this.tops = this.anchors.map((a) => a.getBoundingClientRect().top + sy);
   }
 
+  /** Sizes the drawing buffer to the canvas box (100lvh), so the mobile URL bar showing/hiding does not reallocate it. */
   resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
+    if (w !== this.size.w || h !== this.size.h) {
+      this.size = { w, h };
+      this.renderer.setSize(w, h, false);
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+    }
     this.measure();
   }
 
+  /** Keyboard: a push that turns the phone and lets it spring back to rest. */
   nudge(dir: number) {
-    this.nudgeLeft += (dir * Math.PI) / 2;
+    this.speed += dir * 7;
   }
 
-  drag(dx: number) {
-    this.spin.rotation.y += dx * 0.012;
-    this.speed = dx * 0.012 * 60;
+  /** Pointer drag: dx in CSS px, dt in ms since the last move. On release the flick carries on, then springs back to rest. */
+  drag(dx: number, dt: number) {
+    const a = dx * 0.012;
+    this.spin.rotation.y += a;
+    if (dt > 0) this.speed = clamp((a / dt) * 1000, -14, 14);
   }
 
-  startIntro() {
-    if (this.introAt < 0) this.introAt = performance.now();
+  grab(on: boolean) {
+    this.grabbed = on;
+  }
+
+  /** Show the phone; onFirstFrame fires after the first frame with the model is drawn (the poster can fade then). */
+  show() {
+    this.shown = true;
     this.place.visible = true;
   }
 
   private small() {
-    return window.innerWidth < 820 || window.innerWidth / window.innerHeight < 0.8;
+    const w = this.size.w || window.innerWidth;
+    const h = this.size.h || window.innerHeight;
+    return (w < 820 && w / h <= 4 / 3) || w / h <= 0.8; // same as SMALL_MQ / tokens.css
   }
 
   private target(scrollY: number): { pose: Pose; idx: number; exit: number } {
@@ -289,74 +352,91 @@ export class PhoneStage {
       pitch: lerp(a.pitch, b.pitch, k),
     };
     let exit = 0;
-    if (scrollY > tops[n - 1]) exit = (scrollY - tops[n - 1]) / window.innerHeight;
+    if (scrollY > tops[n - 1]) exit = (scrollY - tops[n - 1]) / (this.size.h || window.innerHeight);
     if (exit > 0) pose.y -= exit;
     return { pose, idx: k > 0.5 ? Math.min(i + 1, n - 1) : i, exit };
   }
 
-  run(getScroll: () => number) {
-    const tick = (now: number) => {
-      if (this.disposed) return;
-      this.raf = requestAnimationFrame(tick);
-      this.onFrame?.(now);
-      if (!this.last) {
-        this.last = now;
-        this.start = now;
-      }
-      const dt = Math.min(0.05, (now - this.last) / 1000);
-      this.last = now;
-      if (!this.visible || !this.poses.length) return;
+  /**
+   * Dynamic resolution: over windows of 60 frames, if most frames are slow (not a few long-task spikes),
+   * drop the pixel ratio a step; if even the lowest ratio stays very slow early on, ask for the static picture.
+   */
+  private adapt(dtMs: number) {
+    if (dtMs <= 0 || dtMs > 250) return; // tab switches, debugger pauses
+    this.frameCount++;
+    if (this.frameCount < 12) return; // shader compile + first texture uploads
+    this.winFrames++;
+    if (dtMs > 22) this.winSlow++;
+    if (dtMs > 45) this.winVerySlow++;
+    if (this.winFrames < 60) return;
+    const slow = this.winSlow / this.winFrames;
+    const verySlow = this.winVerySlow / this.winFrames;
+    this.winFrames = this.winSlow = this.winVerySlow = 0;
+    if (slow > 0.6 && this.dpr > this.dprMin) {
+      this.dpr = Math.max(this.dprMin, this.dpr - 0.25);
+      this.renderer.setPixelRatio(this.dpr);
+      this.renderer.setSize(this.size.w, this.size.h, false);
+    } else if (verySlow > 0.6 && this.dpr <= this.dprMin && this.frameCount < 600) {
+      this.onSlow?.();
+    }
+  }
 
-      const y = getScroll();
-      const { pose: tgt, idx, exit } = this.target(y);
-      if (exit > 1.4) {
-        this.canvas.style.visibility = "hidden";
-        return;
-      }
-      this.canvas.style.visibility = "visible";
-      const art = this.arts[idx];
-      if (art) void this.paint(art);
+  /** One frame; called from the page's single rAF loop. */
+  frame(now: number, scrollY: number) {
+    if (this.disposed) return;
+    if (!this.last) this.last = now;
+    const dtMs = now - this.last;
+    const dt = Math.min(0.05, dtMs / 1000);
+    this.last = now;
+    if (!this.visible || !this.poses.length) return;
 
-      if (!this.pose) this.pose = { ...tgt };
-      const f = this.reduced ? 1 : 1 - Math.exp(-dt * 7.5);
-      for (const key of ["x", "y", "h", "roll", "pitch"] as const) {
-        this.pose[key] += (tgt[key] - this.pose[key]) * f;
-      }
+    const { pose: tgt, idx, exit } = this.target(scrollY);
+    if (exit > 1.4) {
+      this.canvas.style.visibility = "hidden";
+      return;
+    }
+    this.canvas.style.visibility = "visible";
+    this.adapt(dtMs);
+    const art = this.arts[idx];
+    if (art) void this.paint(art);
 
-      // Turntable
-      if (!this.reduced) {
-        const targetSpeed = (Math.PI * 2) / 9;
-        this.speed += (targetSpeed - this.speed) * (1 - Math.exp(-dt * 2.2));
-        this.spin.rotation.y += this.speed * dt;
-      }
-      if (this.nudgeLeft !== 0) {
-        const step = this.nudgeLeft * (1 - Math.exp(-dt * 6));
-        this.spin.rotation.y += step;
-        this.nudgeLeft -= step;
-        if (Math.abs(this.nudgeLeft) < 1e-4) this.nudgeLeft = 0;
-      }
+    if (!this.pose) this.pose = { ...tgt };
+    const f = this.reduced ? 1 : 1 - Math.exp(-dt * 7.5);
+    for (const key of ["x", "y", "h", "roll", "pitch"] as const) {
+      this.pose[key] += (tgt[key] - this.pose[key]) * f;
+    }
 
-      // Intro rise
-      let rise = 0;
-      if (this.introAt >= 0 && !this.reduced) {
-        const t = clamp((now - this.introAt) / 1000 - 0.3, 0, 0.75) / 0.75;
-        rise = (1 - easeOutCubic(t)) * 0.95;
+    // No turntable and nothing tied to scroll: the phone rests at REST_YAW. A drag or flick turns it,
+    // then a critically damped spring brings it back to the nearest rest turn.
+    if (!this.grabbed) {
+      const rot = this.spin.rotation.y;
+      const turn = Math.PI * 2;
+      const rest = REST_YAW + Math.round((rot - REST_YAW) / turn) * turn;
+      const k = 26;
+      const accel = -k * (rot - rest) - 2 * Math.sqrt(k) * this.speed;
+      this.speed += accel * dt;
+      this.spin.rotation.y += this.speed * dt;
+      if (Math.abs(rot - rest) < 1e-4 && Math.abs(this.speed) < 1e-3) {
+        this.spin.rotation.y = rest;
+        this.speed = 0;
       }
+    }
 
-      const vh = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAM_Z;
-      const vw = vh * this.camera.aspect;
-      const p = this.pose;
-      this.place.position.set((p.x - 0.5) * vw, -(p.y + rise - 0.5) * vh, 0);
-      this.place.scale.setScalar((p.h * vh) / BODY_H);
-      this.place.rotation.set(THREE.MathUtils.degToRad(p.pitch), 0, THREE.MathUtils.degToRad(p.roll));
-      this.renderer.render(this.scene, this.camera);
-    };
-    this.raf = requestAnimationFrame(tick);
+    const vh = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAM_Z;
+    const vw = vh * this.camera.aspect;
+    const p = this.pose;
+    this.place.position.set((p.x - 0.5) * vw, -(p.y - 0.5) * vh, 0);
+    this.place.scale.setScalar((p.h * vh) / BODY_H);
+    this.place.rotation.set(THREE.MathUtils.degToRad(p.pitch), 0, THREE.MathUtils.degToRad(p.roll));
+    this.renderer.render(this.scene, this.camera);
+    if (this.shown && !this.firstFrameDone && this.spin.children.length) {
+      this.firstFrameDone = true;
+      this.onFirstFrame?.();
+    }
   }
 
   dispose() {
     this.disposed = true;
-    cancelAnimationFrame(this.raf);
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.geometry) m.geometry.dispose();
@@ -366,6 +446,8 @@ export class PhoneStage {
     });
     this.screenTex.dispose();
     this.backTex.dispose();
+    this.scene.environment?.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
   }
 }

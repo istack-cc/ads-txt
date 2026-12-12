@@ -54,7 +54,14 @@
   user-select: none;
 }
 .ft-small { margin: 18px 0 0; font-size: 14px; color: rgba(245, 241, 230, .7); }
+/* Links get a 44px tap row on touch screens; the email never splits mid-address. */
+.ft-cols a[href^="mailto:"] { overflow-wrap: normal; white-space: nowrap; }
 @media (max-width: 760px) {
   .ft-top { grid-template-columns: 1fr; }
   .ft-cols { grid-template-columns: 1fr 1fr; }
+  .ft-cols a { padding: 11px 0; }
+  .ft-cols > div:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 360px) {
+  .ft-cols a[href^="mailto:"] { font-size: 15px; }
 }

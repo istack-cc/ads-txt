@@ -1,6 +1,7 @@
 import { AppOrbit } from "@/components/home/app-orbit";
 import { Manifesto } from "@/components/home/manifesto";
 import { PhoneStory } from "@/components/home/phone-story";
+import { PHONE_PRELOAD_SCRIPT } from "@/components/home/phone-preload";
 import { ReelCarousel } from "@/components/home/reel-carousel";
 import {
   CATEGORIES,
@@ -34,6 +35,7 @@ export default function Home() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      <script dangerouslySetInnerHTML={{ __html: PHONE_PRELOAD_SCRIPT }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <a href="#main-content" className="skip-link">

@@ -228,7 +228,7 @@
   margin: 18px auto 0;
   max-width: 34em;
   font-family: var(--ist-text);
-  font-size: clamp(15px, 1.15vw, 18px);
+  font-size: clamp(16px, 1.15vw, 18px);
   line-height: 1.5;
   color: var(--ist-mute);
 }
@@ -282,6 +282,10 @@
 .ao-chip span { color: var(--ist-mute); font-variant-numeric: tabular-nums; transition: color .25s; }
 .ao-chip[aria-pressed="true"] { background: var(--ist-ink); border-color: var(--ist-ink); color: var(--ist-paper); }
 .ao-chip[aria-pressed="true"] span { color: var(--ist-sun); }
+/* 44px touch targets without changing the look: an invisible hit area around small pills */
+.ao-chip, .ao-seg button, .ao-mini { position: relative; }
+.ao-chip::after, .ao-seg button::after, .ao-mini::after { content: ""; position: absolute; inset: -5px -3px; }
+.ao-mini::after { inset: min(0px, calc((.78em - 44px) / 2)); }
 
 /* ---------- search ---------- */
 .ao-search {
@@ -549,10 +553,11 @@
   .ao-hint { display: none; }
   .ao-seg { right: 50%; transform: translateX(50%); bottom: 16px; }
   .ao-h2 { font-size: 10.2vw; }
-  .ao-sub { font-size: 14.5px; margin-top: 12px; }
+  .ao-sub { font-size: 16px; margin-top: 12px; }
   .ao-cta { margin-top: 18px; }
   .ao-chips { margin-top: 16px; gap: 6px; }
-  .ao-chip { height: 30px; padding: 0 11px; font-size: 12.5px; }
+  .ao-chip { height: 34px; padding: 0 12px; font-size: 14px; }
+  .ao-chips { gap: 10px 6px; }
   .ao-grid .ao-copy { top: 74px; }
   .ao-panel {
     left: 20px;

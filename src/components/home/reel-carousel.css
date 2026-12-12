@@ -40,8 +40,8 @@
   max-width: calc(var(--u) * 620);
   text-wrap: balance;
   font-family: var(--ist-text);
-  font-size: calc(var(--u) * 20);
-  line-height: calc(var(--u) * 31);
+  font-size: max(16px, calc(var(--u) * 20));
+  line-height: 1.55;
   color: var(--ist-ink);
 }
 

@@ -7,36 +7,37 @@
 }
 .ps-gl {
   position: fixed;
-  inset: 0;
+  inset: 0 auto auto 0;
   width: 100vw;
   height: 100vh;
+  height: 100lvh; /* stable while the mobile URL bar slides; no buffer reallocations */
   z-index: 6;
-  pointer-events: none;
+  pointer-events: none; /* touch scrolling over the phone is never blocked; .ps-spin handles grabs */
+  opacity: 0;
+  transition: opacity .45s ease-out;
 }
+.ps-mode-gl .ps-gl { opacity: 1; }
 
 .ps-sec {
   position: relative;
-  height: 100vh;
-  min-height: 620px;
+  min-height: 100vh;
   background:
     radial-gradient(var(--gw, 48%) var(--gh, 60%) at var(--gx, 50%) var(--gy, 46%), var(--ist-glow) 0%, var(--ist-glow-2) 30%, transparent 70%),
     linear-gradient(90deg, var(--ist-vignette) 0%, transparent 24%, transparent 76%, var(--ist-vignette) 100%),
     var(--ist-stage);
 }
-.ps-hero { overflow: hidden; }
-.ps-s2 { --gw: 44%; --gh: 62%; --gx: 70%; --gy: 58%; overflow: visible; }
-.ps-s3 { --gw: 44%; --gh: 60%; --gx: 28%; --gy: 48%; overflow: visible; }
-.ps-s4 { --gw: 44%; --gh: 62%; --gx: 70%; --gy: 55%; overflow: hidden; }
+.ps-hero { height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; overflow: clip; }
+.ps-s2 { --gw: 44%; --gh: 62%; --gx: 70%; --gy: 58%; }
+.ps-s3 { --gw: 44%; --gh: 60%; --gx: 28%; --gy: 48%; }
+.ps-s4 { --gw: 44%; --gh: 62%; --gx: 70%; --gy: 55%; overflow: hidden; overflow: clip; }
 
-/* Hero stage blur-in */
-.js .ps-hero { opacity: 0; filter: blur(24px); }
-.ps-booted .ps-hero { animation: ps-stagein .48s ease-out forwards; }
-@keyframes ps-stagein { to { opacity: 1; filter: blur(0); } }
+/* Hero intro: pure CSS, so the headline and copy paint at first frame without waiting for JS or three.js. */
+.ps-hero { animation: ps-stagein .48s ease-out both; }
+@keyframes ps-stagein { from { opacity: 0; filter: blur(24px); } to { opacity: 1; filter: blur(0); } }
 
 .ps-ui { z-index: 7; }
-.js .ps-hero .ps-ui { opacity: 0; }
-.ps-booted .ps-hero .ps-ui { animation: ps-fade .45s ease-out .35s forwards; }
-@keyframes ps-fade { to { opacity: 1; } }
+.ps-hero .ps-ui { animation: ps-fade .45s ease-out .3s both; }
+@keyframes ps-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ── Nav ── */
 .ps-nav {
@@ -53,21 +54,23 @@
 }
 .ps-logo {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--ist-display);
   font-weight: 800;
-  font-size: calc(44 * var(--u));
+  font-size: max(26px, calc(44 * var(--u)));
   letter-spacing: -0.04em;
   color: #fff;
   text-decoration: none;
-  padding-bottom: calc(6 * var(--u));
   line-height: 1;
 }
 .ps-logo svg {
   position: absolute;
   left: 4%;
   width: 96%;
-  height: calc(14 * var(--u));
-  bottom: calc(-10 * var(--u));
+  height: max(8px, calc(14 * var(--u)));
+  bottom: max(-4px, calc(-4 * var(--u)));
 }
 .ps-nav__mid {
   position: absolute;
@@ -76,27 +79,28 @@
   display: flex;
   gap: calc(10 * var(--u));
 }
-.ps-nav__end { display: flex; gap: calc(10 * var(--u)); align-items: center; }
+.ps-nav__end { display: flex; gap: max(8px, calc(10 * var(--u))); align-items: center; }
 .ps-pill {
   display: inline-flex;
   align-items: center;
-  height: calc(50 * var(--u));
-  padding: 0 calc(24 * var(--u));
+  height: max(44px, calc(50 * var(--u)));
+  padding: 0 max(16px, calc(24 * var(--u)));
   border-radius: 999px;
   font-family: var(--ist-display);
   font-weight: 700;
-  font-size: calc(19 * var(--u));
+  font-size: max(15px, calc(19 * var(--u)));
+  white-space: nowrap;
   text-decoration: none;
   transition: transform .5s var(--ist-out), background-color .35s, color .35s;
 }
 .ps-pill:hover { transform: scale(1.04); }
 .ps-pill--light { background: #fff; color: var(--ist-ink); }
 .ps-pill--ink { background: var(--ist-ink); color: #fff; }
-.ps-pill--caps { font-family: var(--ist-text); font-size: calc(16 * var(--u)); letter-spacing: .02em; }
+.ps-pill--caps { font-family: var(--ist-text); font-size: max(14px, calc(16 * var(--u))); letter-spacing: .02em; }
 .ps-round {
   position: relative;
-  width: calc(50 * var(--u));
-  height: calc(50 * var(--u));
+  width: max(44px, calc(50 * var(--u)));
+  height: max(44px, calc(50 * var(--u)));
   border-radius: 50%;
   background: var(--ist-ink);
   color: #fff;
@@ -108,16 +112,16 @@
 .ps-round svg { width: 46%; height: 46%; }
 .ps-badge {
   position: absolute;
-  top: calc(-8 * var(--u));
-  right: calc(-8 * var(--u));
-  min-width: calc(24 * var(--u));
-  height: calc(24 * var(--u));
-  padding: 0 calc(4 * var(--u));
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
   border-radius: 999px;
   background: var(--ist-sun);
   color: var(--ist-ink);
   border: 2px solid var(--ist-stage);
-  font: 700 calc(11 * var(--u)) / 1 var(--ist-text);
+  font: 700 12px / 1 var(--ist-text);
   display: grid;
   place-items: center;
 }
@@ -150,97 +154,89 @@
   transform: var(--t);
   transition: filter .3s;
 }
-.js .ps-float { opacity: 0; transform: var(--t) scale(.6); }
 .ps-float img { width: 100%; height: 100%; display: block; }
-.ps-booted .ps-float {
-  animation: ps-pop .55s var(--ist-spring) .7s forwards, ps-fade .4s ease-out .7s forwards;
-}
+.ps-float { animation: ps-pop .55s var(--ist-spring) .6s both; }
 .ps-float:hover { filter: drop-shadow(0 calc(22 * var(--u)) calc(22 * var(--u)) rgba(4, 40, 22, .45)); }
-@keyframes ps-pop { to { transform: var(--t) scale(1); } }
+@keyframes ps-pop { from { opacity: 0; transform: var(--t) scale(.6); } to { opacity: 1; transform: var(--t) scale(1); } }
 .ps-float--a { left: 22.5%; top: 15.5%; width: calc(150 * var(--u)); aspect-ratio: 1; --t: rotate(-8deg); }
 .ps-float--b { left: 70%; top: 19%; width: calc(156 * var(--u)); aspect-ratio: 1; --t: rotate(14deg); }
 .ps-float--c { left: 75%; top: 46%; width: calc(128 * var(--u)); aspect-ratio: 1; --t: rotate(-6deg); }
 .ps-float--d { left: 21%; top: 58%; width: calc(140 * var(--u)); aspect-ratio: 1; --t: rotate(-18deg); }
 
-/* ── Ring + handle ── */
-.ps-ring {
+/* ── Grab area over the phone (one per pose; the canvas itself never takes pointer events) ── */
+.ps-spin {
   position: absolute;
+  z-index: 6;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100vh);
+  height: calc(var(--h) * 100vh);
+  aspect-ratio: .56;
+  translate: -50% -50%;
+  rotate: var(--r);
+  border-radius: 12%;
+  cursor: grab;
+  touch-action: pan-y; /* vertical swipes scroll the page, horizontal ones spin */
+  -webkit-tap-highlight-color: transparent;
+  display: none;
+}
+.ps-mode-gl .ps-spin { display: block; }
+.ps-spin.is-grabbing { cursor: grabbing; }
+.ps-spin:focus-visible { outline: 3px solid var(--ist-sun); outline-offset: 6px; }
+.ps-spin--0 { --x: .5; --y: .46; --h: .64; --r: 7deg; }
+.ps-spin--1 { --x: .72; --y: .55; --h: .7; --r: 12deg; }
+.ps-spin--2 { --x: .28; --y: .5; --h: .7; --r: -6deg; }
+.ps-spin--3 { --x: .7; --y: .53; --h: .68; --r: 16deg; }
+
+/* ── Poster: the phone as a picture, in the HTML, at exactly the 3D hero pose (height = pose.h / 0.86,
+   because the phone body fills 86% of the render's height). The canvas cross-fades over it. ── */
+.ps-poster {
+  position: absolute;
+  z-index: 6;
   left: 50%;
-  top: 76%;
-  width: calc(900 * var(--u));
-  height: calc(130 * var(--u));
-  transform: translate(-50%, -50%);
-  z-index: 5 !important;
+  top: calc(.46 * 100vh);
+  top: calc(.46 * 100lvh);
+  height: calc(.744 * 100vh);
+  height: calc(.744 * 100lvh);
+  width: auto;
+  max-width: none;
+  translate: -50% -50%;
+  pointer-events: none;
+  transition: opacity .45s ease-out;
+}
+.ps-mode-gl .ps-poster { opacity: 0; }
+
+/* ── Hero foot: lede left, the big figure right ── */
+.ps-foot {
+  position: absolute;
+  left: calc(56 * var(--u));
+  right: calc(64 * var(--u));
+  bottom: calc(60 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
   pointer-events: none;
 }
-.ps-ring ellipse { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.ps-handle {
-  position: absolute;
-  left: 50%;
-  top: calc(76% + 65 * var(--u));
-  width: calc(34 * var(--u));
-  height: calc(34 * var(--u));
-  min-width: 28px;
-  min-height: 28px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 0;
-  background: var(--ist-ink);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: grab;
-  z-index: 9 !important;
-  touch-action: none;
+.ps-foot > * { pointer-events: auto; }
+.ps-lede {
+  width: max(300px, calc(420 * var(--u)));
+  margin: 0;
+  font-size: max(16px, calc(19 * var(--u)));
+  line-height: 1.42;
+  text-wrap: pretty;
 }
-.ps-handle:active { cursor: grabbing; }
-.ps-handle svg { width: 56%; height: 56%; }
-
-/* ── Bottom-left: thumbs + lede ── */
-.ps-thumbs {
-  position: absolute;
-  left: calc(48 * var(--u));
-  top: 74%;
+.ps-stat {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: calc(12 * var(--u));
 }
-.ps-thumb {
-  width: calc(74 * var(--u));
-  height: calc(74 * var(--u));
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: calc(18 * var(--u));
-  border: calc(3 * var(--u)) solid transparent;
-  background: var(--ist-cream);
-  overflow: hidden;
-  cursor: pointer;
-  transition: border-color .35s, transform .5s var(--ist-out);
-}
-.ps-thumb img { width: 100%; height: 100%; display: block; }
-.ps-thumb:hover { transform: translateY(-3px); }
-.ps-thumb.is-on { border-color: #fff; }
-.ps-lede {
-  position: absolute;
-  left: calc(48 * var(--u));
-  top: 85%;
-  width: calc(400 * var(--u));
-  margin: 0;
-  font-size: calc(17 * var(--u));
-  line-height: 1.38;
-}
-
-/* ── Centre: the big figure (Butterly price) ── */
 .ps-price {
-  position: absolute;
-  left: 50%;
-  top: 87%;
   margin: 0;
-  transform: translate(-50%, -50%);
   font-family: var(--ist-display);
   font-weight: 800;
-  font-size: calc(92 * var(--u));
-  line-height: 1;
+  font-size: max(44px, calc(104 * var(--u)));
+  line-height: .9;
   letter-spacing: -0.04em;
   display: flex;
   align-items: baseline;
@@ -248,97 +244,22 @@
 }
 .ps-price small { font-size: .32em; letter-spacing: -0.01em; }
 .ps-facts {
-  position: absolute;
-  left: 50%;
-  top: 95.2%;
   margin: 0;
-  transform: translate(-50%, -50%);
   display: flex;
-  gap: calc(6 * var(--u));
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 .ps-facts span {
-  height: calc(34 * var(--u));
-  min-height: 26px;
-  padding: 0 calc(14 * var(--u));
+  height: max(30px, calc(36 * var(--u)));
+  padding: 0 max(12px, calc(15 * var(--u)));
   border-radius: 999px;
   background: var(--ist-ink);
-  font: 700 calc(15 * var(--u)) / 1 var(--ist-text);
+  font: 700 max(14px, calc(15 * var(--u))) / 1 var(--ist-text);
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
 }
-.ps-booted .ps-hero .ps-price { animation: ps-rise .5s var(--ist-out) 1.15s forwards; }
-.ps-booted .ps-hero .ps-facts { animation: ps-rise .5s var(--ist-out) 1.25s forwards; }
-@keyframes ps-rise {
-  from { opacity: 0; translate: 0 calc(40 * var(--u)); }
-  to { opacity: 1; translate: 0 0; }
-}
-
-/* ── Bottom-right: arrows, chips, CTA ── */
-.ps-arrows {
-  position: absolute;
-  right: calc(100 * var(--u));
-  top: 74%;
-  display: flex;
-  gap: calc(12 * var(--u));
-}
-.ps-arrow {
-  width: calc(66 * var(--u));
-  height: calc(66 * var(--u));
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 50%;
-  border: calc(2 * var(--u)) solid rgba(255, 255, 255, .85);
-  background: transparent;
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform .5s var(--ist-out);
-}
-.ps-arrow:hover { transform: scale(1.06); }
-.ps-arrow:active { transform: scale(.94); }
-.ps-arrow svg { width: 40%; height: 40%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ps-arrow--solid { background: #fff; color: var(--ist-ink); border-color: #fff; }
-.ps-chips {
-  position: absolute;
-  right: calc(52 * var(--u));
-  top: 84%;
-  display: flex;
-  gap: calc(8 * var(--u));
-}
-.ps-chip {
-  height: calc(44 * var(--u));
-  min-height: 32px;
-  padding: 0 calc(18 * var(--u));
-  border-radius: 999px;
-  border: calc(1.5 * var(--u)) solid rgba(255, 255, 255, .85);
-  background: transparent;
-  color: #fff;
-  font: 700 calc(16 * var(--u)) / 1 var(--ist-text);
-  cursor: pointer;
-  transition: background-color .35s, color .35s, border-color .35s;
-}
-.ps-chip:hover { background: rgba(255, 255, 255, .14); }
-.ps-chip.is-on { background: var(--ist-ink); border-color: var(--ist-ink); }
-.ps-cta {
-  position: absolute;
-  right: calc(80 * var(--u));
-  top: 93%;
-  height: calc(64 * var(--u));
-  padding: 0 calc(34 * var(--u));
-  border-radius: 999px;
-  background: var(--ist-ink);
-  color: #fff;
-  font-family: var(--ist-display);
-  font-weight: 700;
-  font-size: calc(24 * var(--u));
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  translate: 0 -50%;
-  transition: transform .5s var(--ist-out), background-color .35s;
-}
-.ps-cta:hover { transform: scale(1.04); background: #12402b; }
 
 /* ── Ribbon + wave ── */
 .ps-ribbon {
@@ -370,30 +291,35 @@
 }
 .ps-wave path { fill: none; stroke: var(--ist-cream); stroke-width: 130; stroke-linecap: round; }
 
-/* ── Section copy ── */
+/* ── Section copy (in flow, so long copy grows the section instead of clipping) ── */
+.ps-s2, .ps-s3, .ps-s4 {
+  display: flex;
+  align-items: center;
+  padding: calc(150 * var(--u)) 0 calc(110 * var(--u));
+}
 .ps-copy {
-  position: absolute;
-  top: 54%;
-  transform: translateY(-50%);
-  width: calc(560 * var(--u));
+  position: relative;
+  width: max(340px, calc(560 * var(--u)));
+  max-width: calc(100% - 32px);
   z-index: 7;
 }
-.ps-copy--left { left: calc(56 * var(--u)); }
-.ps-copy--right { left: 56.5%; width: calc(560 * var(--u)); }
+.ps-copy--left { margin-left: calc(56 * var(--u)); }
+.ps-copy--right { margin-left: 56.5%; max-width: 40%; }
 .ps-copy h2 {
   margin: 0 0 calc(26 * var(--u));
   font-family: var(--ist-display);
   font-weight: 800;
-  font-size: calc(78 * var(--u));
+  font-size: max(34px, calc(78 * var(--u)));
   line-height: .95;
   letter-spacing: -0.035em;
-  max-width: 7.5em;
+  max-width: 9em;
+  text-wrap: balance;
 }
 .ps-copy p {
   margin: 0 0 calc(30 * var(--u));
-  max-width: calc(440 * var(--u));
-  font-size: calc(19 * var(--u));
-  line-height: 1.42;
+  max-width: max(320px, calc(440 * var(--u)));
+  font-size: max(16px, calc(19 * var(--u)));
+  line-height: 1.45;
   color: rgba(255, 255, 255, .94);
 }
 .js .ps-copy > * {
@@ -416,32 +342,31 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(8 * var(--u));
-  max-width: calc(520 * var(--u));
+  max-width: max(340px, calc(520 * var(--u)));
 }
 .ps-cats a {
   display: inline-flex;
   align-items: center;
   gap: calc(10 * var(--u));
-  min-height: 40px;
-  height: calc(50 * var(--u));
-  padding: 0 calc(8 * var(--u)) 0 calc(22 * var(--u));
+  height: max(44px, calc(50 * var(--u)));
+  padding: 0 max(7px, calc(8 * var(--u))) 0 max(16px, calc(22 * var(--u)));
   border-radius: 999px;
   background: var(--ist-ink);
   color: #fff;
   font-family: var(--ist-display);
   font-weight: 700;
-  font-size: calc(19 * var(--u));
+  font-size: max(15px, calc(19 * var(--u)));
   text-decoration: none;
   transition: transform .5s var(--ist-out), background-color .3s, color .3s;
 }
 .ps-cats a span {
-  min-width: calc(34 * var(--u));
-  height: calc(34 * var(--u));
+  min-width: max(28px, calc(34 * var(--u)));
+  height: max(28px, calc(34 * var(--u)));
   padding: 0 calc(8 * var(--u));
   border-radius: 999px;
   background: var(--ist-cream);
   color: var(--ist-ink);
-  font: 700 calc(14 * var(--u)) / 1 var(--ist-text);
+  font: 700 max(13px, calc(14 * var(--u))) / 1 var(--ist-text);
   display: grid;
   place-items: center;
 }
@@ -452,22 +377,21 @@
   padding: 0;
   display: grid;
   gap: calc(10 * var(--u));
-  font-size: calc(18 * var(--u));
+  font-size: max(16px, calc(18 * var(--u)));
   line-height: 1.4;
 }
 .ps-points strong { font-family: var(--ist-display); font-weight: 800; }
 .ps-btn {
   display: inline-flex;
   align-items: center;
-  height: calc(58 * var(--u));
-  min-height: 44px;
-  padding: 0 calc(32 * var(--u));
+  height: max(48px, calc(58 * var(--u)));
+  padding: 0 max(22px, calc(32 * var(--u)));
   border-radius: 999px;
   background: var(--ist-ink);
   color: #fff;
   font-family: var(--ist-display);
   font-weight: 700;
-  font-size: calc(22 * var(--u));
+  font-size: max(17px, calc(22 * var(--u)));
   text-decoration: none;
   transition: transform .5s var(--ist-out), background-color .3s;
 }
@@ -480,61 +404,97 @@
   bottom: calc(40 * var(--u));
   margin: 0;
   z-index: 7;
-  font-size: calc(15 * var(--u));
+  font-size: max(14px, calc(15 * var(--u)));
   color: rgba(255, 255, 255, .8);
 }
 .ps-caption--left { right: auto; left: calc(56 * var(--u)); }
 
 .ps-root :focus-visible { outline: 3px solid var(--ist-sun); outline-offset: 3px; }
 
-/* ── Small screens (Butterly §10) ── */
-@media (max-width: 819px), (max-aspect-ratio: 4/5) {
-  .ps-sec { min-height: 560px; }
-  .ps-nav { top: calc(18 * var(--u)); height: calc(36 * var(--u)); padding: 0 calc(16 * var(--u)); }
-  .ps-logo { font-size: calc(26 * var(--u)); }
+/* ── Short landscape screens (phones on their side): keep the desktop composition, sized by height ── */
+@media (max-height: 560px) and (min-aspect-ratio: 4/3) {
+  .ps-hero { min-height: 340px; }
+  .ps-nav { top: 16px; }
   .ps-nav__mid { display: none; }
-  .ps-pill { height: calc(34 * var(--u)); padding: 0 calc(12 * var(--u)); font-size: calc(12.5 * var(--u)); }
-  .ps-pill--caps { font-size: calc(11.5 * var(--u)); }
-  .ps-round { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
-  .ps-badge { min-width: calc(18 * var(--u)); height: calc(18 * var(--u)); font-size: calc(9 * var(--u)); top: -5px; right: -5px; }
-  .ps-vert { left: calc(14 * var(--u)); bottom: 40vh; font-size: calc(48 * var(--u)); }
-  .ps-float--a { left: 34%; top: 11%; width: calc(70 * var(--u)); }
-  .ps-float--b { left: 81%; top: 13%; width: calc(62 * var(--u)); }
-  .ps-float--c { left: 82%; top: 40%; width: calc(56 * var(--u)); }
-  .ps-float--d { left: 26%; top: 42%; width: calc(64 * var(--u)); }
-  .ps-ring { left: 60%; top: 52.5%; width: calc(250 * var(--u)); height: calc(56 * var(--u)); }
-  .ps-handle { left: 60%; top: calc(52.5% + 28 * var(--u)); }
-  .ps-price { left: 60%; top: 62%; font-size: calc(50 * var(--u)); }
-  .ps-facts { left: 60%; top: 68%; }
-  .ps-facts span { height: calc(26 * var(--u)); font-size: calc(11.5 * var(--u)); padding: 0 calc(10 * var(--u)); }
-  .ps-thumbs { left: calc(16 * var(--u)); top: 74%; gap: calc(8 * var(--u)); }
-  .ps-thumb { width: calc(46 * var(--u)); height: calc(46 * var(--u)); border-radius: calc(12 * var(--u)); }
-  .ps-lede { left: calc(16 * var(--u)); top: 83%; width: calc(180 * var(--u)); font-size: calc(12 * var(--u)); }
-  .ps-arrows { right: calc(16 * var(--u)); top: 74%; }
-  .ps-arrow { width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
-  .ps-chips { right: calc(16 * var(--u)); top: 82%; gap: calc(5 * var(--u)); }
-  .ps-chip { height: calc(30 * var(--u)); padding: 0 calc(10 * var(--u)); font-size: calc(11.5 * var(--u)); }
-  .ps-cta { right: calc(16 * var(--u)); top: 92%; height: calc(46 * var(--u)); padding: 0 calc(24 * var(--u)); font-size: calc(17 * var(--u)); }
+  /* Too short for the vertical headline: it lies down top-left, under the logo. */
+  .ps-vert { left: 24px; bottom: auto; top: 72px; transform: none; font-size: clamp(30px, 8.6vh, 40px); }
+  .ps-float--a { left: 38%; top: 12%; }
+  .ps-float--d { left: 26%; top: 56%; }
+  .ps-foot { left: 24px; right: 24px; bottom: 18px; }
+  .ps-lede { width: min(40vw, 360px); font-size: 16px; line-height: 1.38; }
+  .ps-price { font-size: 44px; }
+  .ps-facts span { height: 28px; font-size: 13px; }
+  .ps-s2, .ps-s3, .ps-s4 { padding: 72px 0 40px; }
+  .ps-copy { width: min(48vw, 440px); }
+  .ps-copy--right { margin-left: 50%; max-width: 46vw; }
+  .ps-copy h2 { font-size: 34px; }
+  .ps-cats { max-width: none; }
+  .ps-ribbon { height: 90px; top: -8px; }
+  .ps-wave { height: 110px; bottom: -55px; }
+  .ps-caption { display: none; }
+}
+
+/* ── Phones and tall tablets (Butterly §10) ── */
+@media (max-width: 819px) and (max-aspect-ratio: 4/3), (max-aspect-ratio: 4/5) {
+  .ps-hero { min-height: 540px; }
+  .ps-nav { top: max(10px, calc(18 * var(--u))); height: 44px; padding: 0 max(14px, calc(18 * var(--u))); }
+  .ps-logo { font-size: max(26px, calc(30 * var(--u))); }
+  .ps-nav__mid { display: none; }
+  .ps-pill { height: 44px; padding: 0 16px; font-size: 15px; }
+  .ps-pill--caps { font-size: 14px; }
+  .ps-round { width: 44px; height: 44px; }
+  /* Stands on the foot block; shrinks on short phones so it never reaches the nav. */
+  .ps-vert {
+    left: max(10px, calc(14 * var(--u)));
+    bottom: calc(var(--foot-h, 190px) + max(16px, calc(26 * var(--u))) + 18px);
+    font-size: min(calc(56 * var(--u)), calc((100svh - var(--foot-h, 190px) - 130px) / 7.4));
+  }
+  .ps-float { min-width: 44px; }
+  .ps-float--a { left: 30%; top: 12%; width: calc(66 * var(--u)); }
+  .ps-float--b { left: 80%; top: 14%; width: calc(60 * var(--u)); }
+  .ps-float--c { left: 82%; top: 46%; width: calc(54 * var(--u)); }
+  .ps-float--d { left: 33%; top: 52%; width: calc(60 * var(--u)); }
+  .ps-spin--0 { --x: .6; --y: .4; --h: .44; }
+  .ps-spin--1, .ps-spin--2, .ps-spin--3 { --y: var(--sy, .84); --h: var(--sh, .24); }
+  .ps-spin--1, .ps-spin--3 { --x: .7; }
+  .ps-spin--2 { --x: .3; }
+  .ps-poster { left: 60%; top: calc(.4 * 100vh); top: calc(.4 * 100lvh); height: calc(.512 * 100vh); height: calc(.512 * 100lvh); }
+  /* Foot stacks: figure, then the lede, anchored to the bottom so short phones never collide. */
+  .ps-foot {
+    left: max(16px, calc(22 * var(--u)));
+    right: max(16px, calc(22 * var(--u)));
+    bottom: max(16px, calc(26 * var(--u)));
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: max(10px, calc(16 * var(--u)));
+  }
+  .ps-stat { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .ps-price { font-size: max(40px, calc(54 * var(--u))); }
+  .ps-facts { justify-content: flex-start; }
+  .ps-facts span { height: 30px; font-size: 14px; padding: 0 12px; }
+  .ps-lede { width: auto; max-width: 34em; font-size: 16px; line-height: 1.45; }
   .ps-ribbon { top: calc(-8 * var(--u)); height: calc(80 * var(--u)); }
   .ps-ribbon path { stroke-width: 120; }
   .ps-ribbon text { font-size: 84px; }
   .ps-wave { bottom: calc(-50 * var(--u)); height: calc(100 * var(--u)); }
-  .ps-copy, .ps-copy--left, .ps-copy--right {
-    left: calc(22 * var(--u));
-    right: calc(22 * var(--u));
-    width: auto;
-    top: calc(110 * var(--u));
-    transform: none;
+  /* Copy on top, the phone parks in the space left below it (poses computed from this layout in phone-story.tsx) */
+  .ps-s2, .ps-s3, .ps-s4 {
+    align-items: flex-start;
+    padding: calc(104 * var(--u)) 0 calc(var(--phone-room, 30vh));
   }
-  .ps-s3 .ps-copy { top: calc(100 * var(--u)); }
-  .ps-s4 .ps-copy { top: calc(130 * var(--u)); }
-  .ps-copy h2 { font-size: calc(44 * var(--u)); margin-bottom: calc(14 * var(--u)); }
-  .ps-copy p { font-size: calc(14.5 * var(--u)); max-width: none; margin-bottom: calc(16 * var(--u)); }
-  .ps-cats a { height: calc(36 * var(--u)); min-height: 36px; font-size: calc(14 * var(--u)); padding-left: calc(14 * var(--u)); }
-  .ps-cats a span { height: calc(24 * var(--u)); min-width: calc(24 * var(--u)); font-size: calc(11 * var(--u)); }
+  .ps-s3 { padding-top: calc(88 * var(--u)); }
+  .ps-copy, .ps-copy--left, .ps-copy--right {
+    margin: 0 max(16px, calc(22 * var(--u)));
+    width: auto;
+    max-width: 36em;
+  }
+  .ps-copy h2 { font-size: max(32px, calc(44 * var(--u))); margin-bottom: calc(14 * var(--u)); }
+  .ps-copy p { font-size: 16px; max-width: none; margin-bottom: calc(16 * var(--u)); }
+  .ps-cats a { font-size: 15px; padding-left: 14px; }
+  .ps-cats a span { height: 26px; min-width: 26px; font-size: 13px; }
   .ps-cats { max-width: none; gap: 6px; }
-  .ps-points { font-size: calc(14 * var(--u)); margin-bottom: calc(16 * var(--u)); }
-  .ps-btn { height: calc(46 * var(--u)); font-size: calc(17 * var(--u)); }
+  .ps-points { font-size: 16px; margin-bottom: calc(16 * var(--u)); }
+  .ps-btn { height: 48px; font-size: 17px; }
   .ps-caption { display: none; }
 }
 
@@ -546,5 +506,6 @@
     transition: none !important;
     translate: none !important;
   }
+  .ps-poster { transition: none; }
   .ps-float { transform: var(--t); }
 }
