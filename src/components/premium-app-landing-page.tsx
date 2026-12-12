@@ -305,15 +305,13 @@ function StoreButton({
 type FloatProp = { src: string; kind: "shot" | "icon" };
 
 /** Up to four decorative props around the hero: two screenshot cards, two icon tiles. */
-function getFloats(app: App, relatedApps: App[]): FloatProp[] {
+function getFloats(app: App): FloatProp[] {
+  // Only the app's own screenshots float beside the title: one left, one right.
   const shots = app.screenshots ?? [];
-  const icons = [...relatedApps.map((r) => r.iconUrl), app.iconUrl];
-  const pickIcon = (i: number) => icons[i % icons.length];
+  if (shots.length === 0) return [];
   return [
-    shots[0] ? { src: shots[0], kind: "shot" } : { src: pickIcon(2), kind: "icon" },
-    { src: pickIcon(0), kind: "icon" },
-    shots[1] ? { src: shots[1], kind: "shot" } : { src: pickIcon(3), kind: "icon" },
-    { src: pickIcon(1), kind: "icon" },
+    { src: shots[0], kind: "shot" },
+    { src: shots[1] ?? shots[0], kind: "shot" },
   ];
 }
 
@@ -342,7 +340,7 @@ export function PremiumAppLandingPage({
   const howToIntro = getHowToIntro(app);
   const labels = getLandingLabels(app, category);
   const officialSourceLinks = getOfficialSourceLinks(app);
-  const floats = getFloats(app, relatedApps);
+  const floats = getFloats(app);
   const isDe = app.id === "pokewert" && category.name === "Dienstprogramme";
   const sections = (descSections.length ? descSections : [{ body: app.description }]).slice(
     0,
@@ -364,14 +362,16 @@ export function PremiumAppLandingPage({
       <main id="main-content" className="ap">
         {/* Stage: one green field, the app in the middle, props drifting around it */}
         <section className="ap-stage" aria-labelledby="ap-title">
+          {floats.length > 0 && (
           <div className="ap-floats" aria-hidden="true">
             {floats.map((f, i) => (
-              <span key={i} className={`ap-float ap-float--${"abcd"[i]} ap-float--${f.kind}`}>
+              <span key={i} className={`ap-float ap-float--${i === 0 ? "l" : "r"} ap-float--${f.kind}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- decorative prop */}
                 <img src={f.src} alt="" width={f.kind === "shot" ? 270 : 120} height={f.kind === "shot" ? 540 : 120} decoding="async" />
               </span>
             ))}
           </div>
+          )}
 
           <div className="ap-stage-inner">
             <nav aria-label="Breadcrumb" className="ap-crumbs">
@@ -633,14 +633,14 @@ export function PremiumAppLandingPage({
           </section>
         )}
 
-        {/* Closing green band: one action */}
-        <div className="ap-wave" aria-hidden="true">
-          <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMid slice">
-            <path className="ap-wave-fill" d="M-80 150 C 140 60, 330 40, 560 110 S 980 250, 1180 170 S 1420 40, 1540 80 L1540 -20 L-80 -20 Z" />
-            <path className="ap-wave-line" d="M-80 150 C 140 60, 330 40, 560 110 S 980 250, 1180 170 S 1420 40, 1540 80" />
+        {/* Closing green band: one action. Its top edge is a wave in the colour of the section above. */}
+        <section
+          className={`ap-cta${relatedApps.length > 0 ? "" : " ap-cta--after-cream"}`}
+          aria-labelledby="ap-ready"
+        >
+          <svg className="ap-cta-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0H1440V64C1250 64 1130 112 900 104C670 96 560 30 340 30C190 30 100 64 0 64Z" />
           </svg>
-        </div>
-        <section className="ap-cta" aria-labelledby="ap-ready">
           <div className="ap-wrap ap-cta-inner" data-reveal>
             <Image
               src={app.iconUrl}
