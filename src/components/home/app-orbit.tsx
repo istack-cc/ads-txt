@@ -8,9 +8,11 @@ import {
   useMemo,
   useRef,
   useState,
+  startTransition,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
+  type CSSProperties,
   type ReactNode,
   type WheelEvent as ReactWheelEvent,
 } from "react";
@@ -21,6 +23,7 @@ import type { HomeApp, HomeCategory } from "./types";
 /* ------------------------------------------------------------------ */
 
 const MAX_ORBIT = 16;
+const GRID_FIRST = 16; // grid items rendered with the click; the rest follow a frame later
 const TILTS = [-16, 12, -8, 15, -13, 9, -18, 11, -6, 17, -12, 7];
 const KEYS = ["x", "y", "z", "rx", "ry", "rz", "s", "o"] as const;
 type Key = (typeof KEYS)[number];
@@ -59,7 +62,6 @@ interface Sim {
   bodies: Body[];
   W: number;
   H: number; // base (viewport) height of the stage
-  SH: number; // current section height
   T: number;
   phone: boolean;
   phase: number;
@@ -75,9 +77,6 @@ interface Sim {
   focusY: number;
   orbitSlot: Int16Array;
   nOrbit: number;
-  gridX: Float32Array;
-  gridY: Float32Array;
-  gridS: number;
   ringX: Float32Array;
   ringY: Float32Array;
   ringL: Float32Array;
@@ -86,6 +85,7 @@ interface Sim {
   introAt: number;
   running: boolean;
   raf: number;
+  tick: ((now: number) => void) | null;
   reduced: boolean;
   drag: Drag | null;
   spin: { id: number; lx: number; lt: number; vx: number } | null;
@@ -153,6 +153,102 @@ function sampleEdge(img: HTMLImageElement, slab: HTMLElement | null) {
   }
 }
 
+function makeSim(n: number): Sim {
+  return {
+    bodies: Array.from({ length: n }, (_, i) => ({
+      p: { ...vec(0), s: 0.15 },
+      v: vec(0),
+      t: vec(0),
+      tilt: TILTS[i % TILTS.length],
+      seed: Math.sin(i * 91.7) * 0.5 + 0.5,
+      drag: false,
+      released: false,
+    })),
+    W: 1440,
+    H: 900,
+    T: 108,
+    phone: false,
+    phase: 0,
+    phaseV: 0,
+    mx: 0.5,
+    my: 0.5,
+    px: -9999,
+    py: -9999,
+    pointerIn: false,
+    hover: -1,
+    mode: "orbit",
+    focus: null,
+    focusY: 450,
+    orbitSlot: new Int16Array(n).fill(-1),
+    nOrbit: 0,
+    ringX: new Float32Array(RING_N + 1),
+    ringY: new Float32Array(RING_N + 1),
+    ringL: new Float32Array(RING_N + 1),
+    time: 0,
+    last: 0,
+    introAt: -1,
+    running: false,
+    raf: 0,
+    tick: null,
+    reduced: false,
+    drag: null,
+    spin: null,
+  };
+}
+
+/** Short display name for grid captions: "Blood Pressure Diary: BP Log" -> "Blood Pressure Diary". */
+function shortName(name: string) {
+  return name.split(/\s[-–—·|]\s|:\s/)[0].trim() || name;
+}
+
+/**
+ * The little flipping icon in the headline. Its own component, so the 2.6 s flip re-renders only
+ * this button (not the 52 tiles + grid), and it only ticks while it is on screen.
+ */
+function MiniFlip({ apps, entered, onShuffle }: { apps: HomeApp[]; entered: boolean; onShuffle: () => void }) {
+  const n = apps.length;
+  const ref = useRef<HTMLButtonElement>(null);
+  const [mini, setMini] = useState({ n: 0, a: 0, b: Math.min(1, n - 1) });
+  useEffect(() => {
+    const el = ref.current;
+    if (!entered || n < 2 || !el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let t = 0;
+    const stop = () => {
+      window.clearInterval(t);
+      t = 0;
+    };
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return stop();
+      if (t) return;
+      t = window.setInterval(() => {
+        setMini((m) => {
+          const k = m.n + 1;
+          const next = k % n;
+          return k % 2 === 0 ? { n: k, a: next, b: m.b } : { n: k, a: m.a, b: next };
+        });
+      }, 2600);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      stop();
+    };
+  }, [entered, n]);
+  return (
+    <button ref={ref} type="button" className="ao-mini" aria-label="Shuffle the shelf" onClick={onShuffle}>
+      <span className="ao-mini-in" style={{ transform: `rotateY(${mini.n * 180}deg)` }}>
+        <span className="ao-mini-f">
+          <img src={apps[mini.a]?.iconUrl} alt="" width={80} height={80} decoding="async" />
+        </span>
+        <span className="ao-mini-f ao-mini-b">
+          <img src={apps[mini.b]?.iconUrl} alt="" width={80} height={80} decoding="async" />
+        </span>
+      </span>
+    </button>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* component                                                           */
 /* ------------------------------------------------------------------ */
@@ -175,6 +271,8 @@ export function AppOrbit({
   const [entered, setEntered] = useState(false);
   const [mouse, setMouse] = useState(false);
   const [mode, setMode] = useState<"orbit" | "grid">("orbit");
+  // grid mounts in two steps: the first screenful with the click, the rest a frame later (in a transition)
+  const [gridAll, setGridAll] = useState(false);
   const [focus, setFocus] = useState<number | null>(null);
   const [focusY, setFocusY] = useState(0);
   const [baseH, setBaseH] = useState(900);
@@ -184,9 +282,6 @@ export function AppOrbit({
   const [searchOpen, setSearchOpen] = useState(false);
   const [sel, setSel] = useState(0);
   const [toast, setToast] = useState<{ k: number; text: string } | null>(null);
-  const [gridH, setGridH] = useState<number | null>(null);
-  const [mini, setMini] = useState({ n: 0, a: 0, b: Math.min(1, n - 1) });
-  const [matchesTick, setMatchesTick] = useState(0);
 
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -203,52 +298,11 @@ export function AppOrbit({
   const suppressClick = useRef(false);
   const toastK = useRef(0);
 
+  /** Mutable physics state. Created in the first effect (never during render), read only by effects and handlers. */
   const sim = useRef<Sim | null>(null);
-  if (sim.current === null) {
-    sim.current = {
-      bodies: apps.map((_, i) => ({
-        p: { ...vec(0), s: 0.15 },
-        v: vec(0),
-        t: vec(0),
-        tilt: TILTS[i % TILTS.length],
-        seed: Math.sin(i * 91.7) * 0.5 + 0.5,
-        drag: false,
-        released: false,
-      })),
-      W: 1440,
-      H: 900,
-      SH: 900,
-      T: 108,
-      phone: false,
-      phase: 0,
-      phaseV: 0,
-      mx: 0.5,
-      my: 0.5,
-      px: -9999,
-      py: -9999,
-      pointerIn: false,
-      hover: -1,
-      mode: "orbit",
-      focus: null,
-      focusY: 450,
-      orbitSlot: new Int16Array(n).fill(-1),
-      nOrbit: 0,
-      gridX: new Float32Array(n).fill(NaN),
-      gridY: new Float32Array(n).fill(NaN),
-      gridS: 1,
-      ringX: new Float32Array(RING_N + 1),
-      ringY: new Float32Array(RING_N + 1),
-      ringL: new Float32Array(RING_N + 1),
-      time: 0,
-      last: 0,
-      introAt: -1,
-      running: false,
-      raf: 0,
-      reduced: false,
-      drag: null,
-      spin: null,
-    };
-  }
+  useEffect(() => {
+    if (sim.current === null || sim.current.bodies.length !== n) sim.current = makeSim(n);
+  }, [n]);
 
   /* ---------- filtering ---------- */
   const folded = useMemo(
@@ -350,34 +404,6 @@ export function AppOrbit({
     }
   }, []);
 
-  const layoutGrid = useCallback(
-    (list: number[]) => {
-      const s = sim.current!;
-      s.gridX.fill(NaN);
-      s.gridY.fill(NaN);
-      const count = list.length;
-      const cols = Math.max(1, Math.min(s.phone ? 4 : 8, count));
-      const pad = s.phone ? 14 : 48;
-      const cw = Math.min(s.T * 1.55, (s.W - pad * 2) / cols);
-      const gs = Math.min(1, (cw * 0.72) / s.T);
-      const rh = cw + 24;
-      const copyH = copyRef.current?.offsetHeight ?? 300;
-      const top = (s.phone ? 74 : 76) + copyH * 0.56 + 34;
-      list.forEach((i, k) => {
-        const r = Math.floor(k / cols);
-        const c = k % cols;
-        const inRow = Math.min(cols, count - r * cols);
-        s.gridX[i] = s.W / 2 + (c - (inRow - 1) / 2) * cw;
-        s.gridY[i] = top + r * rh + (s.T * gs) / 2;
-      });
-      s.gridS = gs;
-      const rows = Math.ceil(count / cols);
-      const h = Math.max(s.H, Math.round(top + rows * rh + 96));
-      setGridH((prev) => (prev === h ? prev : h));
-    },
-    [],
-  );
-
   /* ---------- sync React state into the sim ---------- */
   useEffect(() => {
     const s = sim.current!;
@@ -385,14 +411,7 @@ export function AppOrbit({
     const orbit = matches.slice(0, phone ? 12 : MAX_ORBIT);
     orbit.forEach((i, k) => (s.orbitSlot[i] = k));
     s.nOrbit = orbit.length;
-    layoutGrid(matches);
-  }, [matches, layoutGrid, phone]);
-
-  useEffect(() => {
-    const s = sim.current!;
-    s.mode = mode;
-    s.SH = mode === "grid" && gridH ? gridH : s.H;
-  }, [mode, gridH]);
+  }, [matches, phone]);
 
   useEffect(() => {
     const s = sim.current!;
@@ -404,22 +423,32 @@ export function AppOrbit({
   const kick = useCallback((amt = 1) => {
     const s = sim.current!;
     if (s.reduced) return;
-    for (const b of s.bodies) {
+    s.bodies.forEach((b) => {
       b.v.rz += (Math.random() - 0.5) * 260 * amt;
       b.v.z += (120 + Math.random() * 220) * amt;
       b.v.ry += (Math.random() - 0.5) * 200 * amt;
-    }
+    });
   }, []);
 
   const switchMode = useCallback(
     (m: "orbit" | "grid") => {
-      setMode((cur) => {
-        if (cur !== m) kick(1);
-        return m;
-      });
       setFocus(null);
+      if (m === mode) return;
+      setMode(m);
+      if (m === "grid") {
+        requestAnimationFrame(() => requestAnimationFrame(() => startTransition(() => setGridAll(true))));
+      } else {
+        setGridAll(false);
+        kick(1);
+        // coming back from a long grid: put the (now one-screen) section back in view
+        const sec = sectionRef.current;
+        if (sec) {
+          const top = sec.getBoundingClientRect().top;
+          if (top < -2) window.scrollTo({ top: window.scrollY + top, behavior: "auto" });
+        }
+      }
     },
-    [kick],
+    [kick, mode],
   );
 
   const openFocus = useCallback(
@@ -469,7 +498,7 @@ export function AppOrbit({
 
   const shuffle = useCallback(() => {
     const s = sim.current!;
-    for (const b of s.bodies) {
+    s.bodies.forEach((b) => {
       b.tilt = (Math.random() * 2 - 1) * 18;
       if (!s.reduced) {
         b.v.rz += (Math.random() - 0.5) * 600;
@@ -478,7 +507,7 @@ export function AppOrbit({
         b.v.y += -260 - Math.random() * 300;
         b.v.z += 200 + Math.random() * 200;
       }
-    }
+    });
     if (!s.reduced) s.phaseV += 0.035;
     say("Shelf shuffled");
   }, [say]);
@@ -490,7 +519,7 @@ export function AppOrbit({
       s.raf = 0;
       return;
     }
-    s.raf = requestAnimationFrame(frame);
+    s.raf = requestAnimationFrame(s.tick!);
     const dt = Math.min(0.033, s.last ? (now - s.last) / 1000 : 0.016);
     s.last = now;
     s.time += dt;
@@ -531,18 +560,6 @@ export function AppOrbit({
           t.y = s.focusY + Math.sin(ang) * H * 0.62;
           t.z = -60; t.s = 0.7; t.o = 0;
           t.rz = b.tilt * 2; t.rx = 0; t.ry = 0;
-        }
-      } else if (s.mode === "grid") {
-        if (!Number.isNaN(s.gridX[i])) {
-          t.x = s.gridX[i] + (reduced ? 0 : pmx * -8 * depth);
-          t.y = s.gridY[i] + (reduced ? 0 : pmy * -6 * depth);
-          t.z = 0; t.s = s.gridS; t.o = 1;
-          t.rz = b.tilt * 0.12;
-          t.rx = reduced ? 0 : pmy * -10;
-          t.ry = reduced ? 0 : pmx * 14;
-        } else {
-          t.x = b.p.x; t.y = s.SH + T * 1.2; t.z = 0; t.s = 0.8; t.o = 0;
-          t.rz = b.tilt * 3; t.rx = 30; t.ry = 0;
         }
       } else if (slot >= 0 && b.released) {
         let u = s.phase / (Math.PI * 2) + slot / Math.max(1, s.nOrbit);
@@ -593,7 +610,7 @@ export function AppOrbit({
         t.x = cx; t.y = cy - 0.04 * H; t.z = -40; t.s = 0.15; t.o = 0;
         t.rz = 0; t.rx = 0; t.ry = 0;
       } else {
-        t.x = b.p.x; t.y = s.SH + T * 1.2; t.z = 0; t.s = 0.8; t.o = 0;
+        t.x = b.p.x; t.y = H + T * 1.2; t.z = 0; t.s = 0.8; t.o = 0;
         t.rz = b.tilt * 3; t.rx = 30; t.ry = 0;
       }
 
@@ -643,9 +660,11 @@ export function AppOrbit({
 
   const startLoop = useCallback(() => {
     const s = sim.current!;
-    if (s.running) return;
+    // grid mode is plain DOM: the 3D stage is hidden and the physics loop stays off
+    if (s.running || s.mode === "grid") return;
     s.running = true;
     s.last = 0;
+    s.tick = frame;
     s.raf = requestAnimationFrame(frame);
   }, [frame]);
 
@@ -656,13 +675,23 @@ export function AppOrbit({
     s.raf = 0;
   }, []);
 
+  // grid mode: the stage is display:none, so stop the physics loop; orbit: resume it if on screen
+  useEffect(() => {
+    const s = sim.current!;
+    s.mode = mode;
+    if (mode === "grid") {
+      stopLoop();
+      s.hover = -1;
+      tipRef.current?.classList.remove("ao-on");
+    } else if (inView.current) startLoop();
+  }, [mode, startLoop, stopLoop]);
+
   /* ---------- mount: measure, observe, start ---------- */
   useEffect(() => {
     const sec = sectionRef.current;
     if (!sec) return;
     const s = sim.current!;
     s.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setMouse(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
 
     const measure = () => {
       const W = sec.clientWidth;
@@ -671,7 +700,6 @@ export function AppOrbit({
       const T = ph ? Math.min(0.22 * W, 96) : Math.max(84, Math.min(0.075 * W, 140));
       const first = s.ringL[RING_N] === 0 || s.W !== W || s.H !== H || s.T !== T;
       s.W = W; s.H = H; s.T = T; s.phone = ph;
-      if (s.mode !== "grid") s.SH = H;
       sec.style.setProperty("--ao-t", `${T}px`);
       setPhone(ph);
       setBaseH(H);
@@ -681,21 +709,27 @@ export function AppOrbit({
     document.fonts?.ready.then(() => {
       if (s.phone) buildRing();
     });
-    for (const b of s.bodies) {
+    s.bodies.forEach((b) => {
       b.p.x = s.W / 2;
       b.p.y = s.H * 0.48;
-    }
-    setLive(true);
+    });
     if (s.reduced) {
-      setMode("grid");
-      setEntered(true);
+      s.mode = "grid";
       s.introAt = 0;
     }
+    // one-time client facts -> React state (the first paint is the server markup either way)
+    const boot = () => {
+      setMouse(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+      setLive(true);
+      if (s.reduced) {
+        setMode("grid");
+        setGridAll(true);
+        setEntered(true);
+      }
+    };
+    boot();
 
-    const ro = new ResizeObserver(() => {
-      measure();
-      setMatchesTick((x) => x + 1);
-    });
+    const ro = new ResizeObserver(measure);
     ro.observe(sec);
     window.addEventListener("resize", measure);
 
@@ -734,25 +768,6 @@ export function AppOrbit({
     };
   }, [buildRing, startLoop, stopLoop]);
 
-  // re-run the grid layout after resizes
-  useEffect(() => {
-    layoutGrid(matches);
-  }, [matchesTick, mode, phone, layoutGrid, matches]);
-
-  /* ---------- mini tile flip ---------- */
-  useEffect(() => {
-    if (!entered || n < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setInterval(() => {
-      setMini((m) => {
-        const k = m.n + 1;
-        const next = k % n;
-        return k % 2 === 0 ? { n: k, a: next, b: m.b } : { n: k, a: m.a, b: next };
-      });
-    }, 2600);
-    return () => window.clearInterval(t);
-  }, [entered, n]);
-
   /* ---------- keyboard ---------- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -776,10 +791,10 @@ export function AppOrbit({
   }, [closeFocus, step]);
 
   /* ---------- pointer: section ---------- */
-  const toLocal = (e: { clientX: number; clientY: number }) => {
+  const toLocal = useCallback((e: { clientX: number; clientY: number }) => {
     const r = sectionRef.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top, r };
-  };
+  }, []);
 
   const onSectionMove = (e: ReactPointerEvent<HTMLElement>) => {
     const s = sim.current!;
@@ -798,7 +813,7 @@ export function AppOrbit({
     const sp = s.spin;
     if (sp && sp.id === e.pointerId) {
       const dx = e.clientX - sp.lx;
-      const now = performance.now();
+      const now = e.timeStamp;
       const dts = Math.max(1, now - sp.lt);
       s.phase += dx * 0.0032;
       sp.vx = sp.vx * 0.5 + (dx / dts) * 16.7 * 0.5;
@@ -821,7 +836,7 @@ export function AppOrbit({
       return;
     }
     if (e.pointerType !== "mouse" || s.mode !== "orbit") return;
-    s.spin = { id: e.pointerId, lx: e.clientX, lt: performance.now(), vx: 0 };
+    s.spin = { id: e.pointerId, lx: e.clientX, lt: e.timeStamp, vx: 0 };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -840,104 +855,181 @@ export function AppOrbit({
   };
 
   /* ---------- pointer: tiles ---------- */
-  const onTileDown = (i: number) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
-    if (e.button !== 0) return;
-    const s = sim.current!;
-    const { x, y } = toLocal(e);
-    const b = s.bodies[i];
-    s.drag = {
-      i, id: e.pointerId, sx: e.clientX, sy: e.clientY,
-      ox: b.p.x - x, oy: b.p.y - y, lx: x, ly: y, lt: performance.now(), vx: 0, vy: 0, moved: false,
+  // The 52 tiles are memoised: their handlers only read refs and stable callbacks, so mode,
+  // filter and search changes never re-render the 3D stage (this was the bulk of the switch cost).
+  const stageTiles = useMemo(() => {
+    const onTileDown = (i: number) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
+      if (e.button !== 0) return;
+      const s = sim.current!;
+      const { x, y } = toLocal(e);
+      const b = s.bodies[i];
+      s.drag = {
+        i, id: e.pointerId, sx: e.clientX, sy: e.clientY,
+        ox: b.p.x - x, oy: b.p.y - y, lx: x, ly: y, lt: e.timeStamp, vx: 0, vy: 0, moved: false,
+      };
+      e.currentTarget.setPointerCapture(e.pointerId);
     };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
 
-  const onTileMove = (i: number) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
-    const s = sim.current!;
-    const d = s.drag;
-    if (!d || d.i !== i || d.id !== e.pointerId) return;
-    const { x, y } = toLocal(e);
-    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) >= 6) {
-      if (s.focus !== null) return; // no throwing in focus view
-      d.moved = true;
-      s.bodies[i].drag = true;
-      s.hover = -1;
-      tipRef.current?.classList.remove("ao-on");
-    }
-    if (!d.moved) return;
-    const now = performance.now();
-    const k = 16.7 / Math.max(1, now - d.lt);
-    d.vx = d.vx * 0.5 + (x - d.lx) * k * 0.5;
-    d.vy = d.vy * 0.5 + (y - d.ly) * k * 0.5;
-    d.lx = x; d.ly = y; d.lt = now;
-    const b = s.bodies[i];
-    b.p.x = x + d.ox;
-    b.p.y = y + d.oy;
-    b.v.x = 0;
-    b.v.y = 0;
-  };
-
-  const endDrag = (i: number, fling: boolean) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
-    const s = sim.current!;
-    const d = s.drag;
-    if (!d || d.i !== i || d.id !== e.pointerId) return;
-    s.drag = null;
-    const b = s.bodies[i];
-    suppressClick.current = true;
-    if (d.moved) {
-      b.drag = false;
-      if (fling && !s.reduced) {
-        b.v.x = d.vx * 60;
-        b.v.y = d.vy * 60;
-        b.v.rz += d.vx * 40;
-        b.v.z += 200;
-        if (Math.hypot(d.vx, d.vy) > 2) say(THROWS[Math.floor(Math.random() * THROWS.length)]);
+    const onTileMove = (i: number) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
+      const s = sim.current!;
+      const d = s.drag;
+      if (!d || d.i !== i || d.id !== e.pointerId) return;
+      const { x, y } = toLocal(e);
+      if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) >= 6) {
+        if (s.focus !== null) return; // no throwing in focus view
+        d.moved = true;
+        s.bodies[i].drag = true;
+        s.hover = -1;
+        tipRef.current?.classList.remove("ao-on");
       }
-      return;
-    }
-    if (!fling) return;
-    if (s.focus === i) {
-      window.location.assign(apps[i].href);
-      return;
-    }
-    openFocus(i);
-  };
+      if (!d.moved) return;
+      const now = e.timeStamp;
+      const k = 16.7 / Math.max(1, now - d.lt);
+      d.vx = d.vx * 0.5 + (x - d.lx) * k * 0.5;
+      d.vy = d.vy * 0.5 + (y - d.ly) * k * 0.5;
+      d.lx = x; d.ly = y; d.lt = now;
+      const b = s.bodies[i];
+      b.p.x = x + d.ox;
+      b.p.y = y + d.oy;
+      b.v.x = 0;
+      b.v.y = 0;
+    };
 
-  const onTileClick = (i: number) => (e: ReactMouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    if (suppressClick.current) {
-      suppressClick.current = false;
-      return;
-    }
-    // keyboard activation
-    if (sim.current!.focus === i) window.location.assign(apps[i].href);
+    const endDrag = (i: number, fling: boolean) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
+      const s = sim.current!;
+      const d = s.drag;
+      if (!d || d.i !== i || d.id !== e.pointerId) return;
+      s.drag = null;
+      const b = s.bodies[i];
+      suppressClick.current = true;
+      if (d.moved) {
+        b.drag = false;
+        if (fling && !s.reduced) {
+          b.v.x = d.vx * 60;
+          b.v.y = d.vy * 60;
+          b.v.rz += d.vx * 40;
+          b.v.z += 200;
+          if (Math.hypot(d.vx, d.vy) > 2) say(THROWS[Math.floor(Math.random() * THROWS.length)]);
+        }
+        return;
+      }
+      if (!fling) return;
+      if (s.focus === i) {
+        window.location.assign(apps[i].href);
+        return;
+      }
+      openFocus(i);
+    };
+
+    const onTileClick = (i: number) => (e: ReactMouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      if (suppressClick.current) {
+        suppressClick.current = false;
+        return;
+      }
+      // keyboard activation
+      if (sim.current!.focus === i) window.location.assign(apps[i].href);
+      else openFocus(i);
+    };
+
+    const onTileEnter = (i: number) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
+      if (e.pointerType !== "mouse") return;
+      const s = sim.current!;
+      if (s.drag || s.focus !== null) return;
+      s.hover = i;
+      const tip = tipRef.current;
+      if (tip && tipName.current && tipCat.current) {
+        tipName.current.textContent = apps[i].name;
+        tipCat.current.textContent = apps[i].categoryName;
+        const { x, y } = toLocal(e);
+        tip.style.left = `${x}px`;
+        tip.style.top = `${y}px`;
+        tip.classList.add("ao-on");
+      }
+    };
+
+    const onTileLeave = (i: number) => () => {
+      const s = sim.current!;
+      if (s.hover === i) s.hover = -1;
+      tipRef.current?.classList.remove("ao-on");
+    };
+
+    return (
+      <>
+            {apps.map((a, i) => (
+              <span
+                key={`s-${a.id}`}
+                className="ao-shadow"
+                aria-hidden="true"
+                ref={(el) => {
+                  shadowRefs.current[i] = el;
+                }}
+              />
+            ))}
+            {apps.map((a, i) => (
+              <a
+                key={a.id}
+                href={a.href}
+                className="ao-tile"
+                ref={(el) => {
+                  tileRefs.current[i] = el;
+                }}
+                draggable={false}
+                onDragStart={(e) => e.preventDefault()}
+                onPointerDown={onTileDown(i)}
+                onPointerMove={onTileMove(i)}
+                onPointerUp={endDrag(i, true)}
+                onPointerCancel={endDrag(i, false)}
+                onPointerEnter={onTileEnter(i)}
+                onPointerLeave={onTileLeave(i)}
+                onClick={onTileClick(i)}
+              >
+                <span
+                  className="ao-slab"
+                  aria-hidden="true"
+                  ref={(el) => {
+                    slabRefs.current[i] = el;
+                  }}
+                >
+                  <span className="ao-layer" />
+                  <span className="ao-layer" />
+                  <span className="ao-layer" />
+                  <span className="ao-layer" />
+                  <span className="ao-layer" />
+                  <span className="ao-face ao-back" />
+                  <span className="ao-face ao-front">
+                    <img
+                      src={a.iconUrl}
+                      alt=""
+                      width={160}
+                      height={160}
+                      decoding="async"
+                      loading={i < MAX_ORBIT ? "eager" : "lazy"}
+                      draggable={false}
+                      onLoad={(e) => sampleEdge(e.currentTarget, slabRefs.current[i])}
+                    />
+                    <span className="ao-sheen" />
+                  </span>
+                </span>
+                <span className="ao-cap" aria-hidden="true">
+                  {a.name}
+                </span>
+                <span className="ao-sr">
+                  {a.name}, {a.categoryName} app
+                </span>
+              </a>
+            ))}
+      </>
+    );
+  }, [apps, openFocus, say, toLocal]);
+
+  /* ---------- search ---------- */
+  const pick = (i: number) => {
+    if (mode === "grid") window.location.assign(apps[i].href);
     else openFocus(i);
   };
 
-  const onTileEnter = (i: number) => (e: ReactPointerEvent<HTMLAnchorElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const s = sim.current!;
-    if (s.drag || s.focus !== null) return;
-    s.hover = i;
-    const tip = tipRef.current;
-    if (tip && tipName.current && tipCat.current) {
-      tipName.current.textContent = apps[i].name;
-      tipCat.current.textContent = apps[i].categoryName;
-      const { x, y } = toLocal(e);
-      tip.style.left = `${x}px`;
-      tip.style.top = `${y}px`;
-      tip.classList.add("ao-on");
-    }
-  };
-
-  const onTileLeave = (i: number) => () => {
-    const s = sim.current!;
-    if (s.hover === i) s.hover = -1;
-    tipRef.current?.classList.remove("ao-on");
-  };
-
-  /* ---------- search ---------- */
   const onSearchKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -951,7 +1043,7 @@ export function AppOrbit({
       if (i !== undefined) {
         e.preventDefault();
         inputRef.current?.blur();
-        openFocus(i);
+        pick(i);
       }
     } else if (e.key === "Escape") {
       if (q) setQ("");
@@ -983,7 +1075,6 @@ export function AppOrbit({
       ref={sectionRef}
       className={cls}
       aria-labelledby={titleId}
-      style={mode === "grid" && gridH ? { height: gridH } : undefined}
       onPointerMove={onSectionMove}
       onPointerLeave={onSectionLeave}
       onWheel={onWheel}
@@ -1000,92 +1091,16 @@ export function AppOrbit({
         onPointerUp={onStageUp}
         onPointerCancel={onStageUp}
       >
-        {apps.map((a, i) => (
-          <span
-            key={`s-${a.id}`}
-            className="ao-shadow"
-            aria-hidden="true"
-            ref={(el) => {
-              shadowRefs.current[i] = el;
-            }}
-          />
-        ))}
-        {apps.map((a, i) => (
-          <a
-            key={a.id}
-            href={a.href}
-            className="ao-tile"
-            ref={(el) => {
-              tileRefs.current[i] = el;
-            }}
-            draggable={false}
-            onDragStart={(e) => e.preventDefault()}
-            onPointerDown={onTileDown(i)}
-            onPointerMove={onTileMove(i)}
-            onPointerUp={endDrag(i, true)}
-            onPointerCancel={endDrag(i, false)}
-            onPointerEnter={onTileEnter(i)}
-            onPointerLeave={onTileLeave(i)}
-            onClick={onTileClick(i)}
-          >
-            <span
-              className="ao-slab"
-              aria-hidden="true"
-              ref={(el) => {
-                slabRefs.current[i] = el;
-              }}
-            >
-              <span className="ao-layer" />
-              <span className="ao-layer" />
-              <span className="ao-layer" />
-              <span className="ao-layer" />
-              <span className="ao-layer" />
-              <span className="ao-face ao-back" />
-              <span className="ao-face ao-front">
-                <img
-                  src={a.iconUrl}
-                  alt=""
-                  width={160}
-                  height={160}
-                  decoding="async"
-                  loading={i < MAX_ORBIT ? "eager" : "lazy"}
-                  draggable={false}
-                  onLoad={(e) => sampleEdge(e.currentTarget, slabRefs.current[i])}
-                />
-                <span className="ao-sheen" />
-              </span>
-            </span>
-            <span className="ao-cap" aria-hidden="true">
-              {a.name}
-            </span>
-            <span className="ao-sr">
-              {a.name}, {a.categoryName} app
-            </span>
-          </a>
-        ))}
+        {stageTiles}
       </div>
 
-      <div className="ao-copy" ref={copyRef}>
+      <div className="ao-copy" ref={copyRef} data-mode={mode}>
         <h2 id={titleId} className="ao-h2" aria-label="Every app, one shelf.">
           <span className="ao-line">
             <span className="ao-line-in">
               Every
               {n > 0 && (
-                <button
-                  type="button"
-                  className="ao-mini"
-                  aria-label="Shuffle the shelf"
-                  onClick={shuffle}
-                >
-                  <span className="ao-mini-in" style={{ transform: `rotateY(${mini.n * 180}deg)` }}>
-                    <span className="ao-mini-f">
-                      <img src={apps[mini.a]?.iconUrl} alt="" width={80} height={80} decoding="async" />
-                    </span>
-                    <span className="ao-mini-f ao-mini-b">
-                      <img src={apps[mini.b]?.iconUrl} alt="" width={80} height={80} decoding="async" />
-                    </span>
-                  </span>
-                </button>
+                <MiniFlip apps={apps} entered={entered} onShuffle={shuffle} />
               )}
               app,
             </span>
@@ -1095,7 +1110,9 @@ export function AppOrbit({
           </span>
         </h2>
         <p className="ao-sub">
-          All {n} iStack apps. Search, filter by job, or grab one and throw it.
+          {mode === "grid"
+            ? `All ${n} iStack apps in one place. Filter by job, search, or tap one to open it.`
+            : `All ${n} iStack apps. Search, filter by job, or grab one and throw it.`}
         </p>
         <button
           type="button"
@@ -1103,7 +1120,7 @@ export function AppOrbit({
           onClick={() => switchMode(mode === "grid" ? "orbit" : "grid")}
         >
           {mode === "grid" ? "Back to orbit" : "Show as grid"}
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
@@ -1116,7 +1133,7 @@ export function AppOrbit({
                 aria-pressed={cat === c.id}
                 onClick={() => {
                   setCat((cur) => (cur === c.id ? null : c.id));
-                  kick(0.6);
+                  if (mode === "orbit") kick(0.6);
                 }}
               >
                 {c.name}
@@ -1126,6 +1143,44 @@ export function AppOrbit({
           ))}
         </ul>
       </div>
+
+      {mode === "grid" && (
+        <div className="ao-gridwrap">
+          <p className="ao-gridcount" aria-live="polite">
+            {matches.length === n
+              ? `Showing all ${n} apps`
+              : `Showing ${matches.length} of ${n} apps`}
+          </p>
+          {matches.length === 0 ? (
+            <p className="ao-gridempty">No apps match{qf ? ` “${q.trim()}”` : ""}. Try another filter.</p>
+          ) : (
+            <ul className="ao-gridlist" aria-label="All apps">
+              {(gridAll ? matches : matches.slice(0, GRID_FIRST)).map((i, k) => {
+                const a = apps[i];
+                return (
+                  <li key={a.id} style={k < 24 ? ({ "--k": k } as CSSProperties) : undefined} className={k < 24 ? "ao-gi-in" : undefined}>
+                    <a className="ao-gi" href={a.href} aria-label={`${a.name}, ${a.categoryName}`}>
+                      <span className="ao-gi-icon">
+                        <img
+                          src={a.iconUrl}
+                          alt=""
+                          width={112}
+                          height={112}
+                          decoding="async"
+                          loading={k < 16 ? "eager" : "lazy"}
+                          draggable={false}
+                        />
+                      </span>
+                      <span className="ao-gi-name" aria-hidden="true">{mark(shortName(a.name), q)}</span>
+                      <span className="ao-gi-cat" aria-hidden="true">{a.categoryName}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
 
       <div className="ao-search" role="search">
         <label className="ao-field">
@@ -1174,7 +1229,7 @@ export function AppOrbit({
                   onPointerEnter={() => setSel(k)}
                   onPointerDown={(e) => {
                     e.preventDefault();
-                    openFocus(i);
+                    pick(i);
                     inputRef.current?.blur();
                   }}
                 >
