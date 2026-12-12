@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
  * Reelmark-style arched screenshot reel, adapted from home/reel-carousel.tsx.
  * 3+ screenshots: an endless, draggable curved row (inertia, slow auto-drift).
  * 1-2 screenshots: the same arch, standing still.
+ * Phones: bigger cards (next card peeks at the edge), touch swipe with momentum
+ * that snaps to a card, and a calm auto-advance instead of the endless drift.
  * Without JS the cards render as a plain centred, scrollable row.
  */
 
@@ -18,6 +20,14 @@ const AUTO_SPEED = 36; // units per second, right -> left
 const DRAG_THRESHOLD = 6;
 const CORNER = 18;
 const LOOP_MIN = 3;
+const PHONE_FRAME = 339; // phone stage width in reel units: centre card ~52% of the screen
+const PHONE_STAGE_UNITS = 420;
+const PHONE_ADVANCE = 3.6; // seconds between auto-advances on phones
+const PHONE_PAUSE = 6; // extra idle seconds after the user swipes
+
+function phoneUnit(W: number, H: number) {
+  return Math.min(W / PHONE_FRAME, H / PHONE_STAGE_UNITS);
+}
 
 function quadPath(pts: [number, number][], r: number) {
   const n = pts.length;
@@ -52,7 +62,7 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
     const measure = () => {
       const phone = window.matchMedia(PHONE_QUERY).matches;
       const W = stage.clientWidth;
-      const u = phone ? W / 540 : stage.clientHeight / DESKTOP_STAGE_UNITS;
+      const u = phone ? phoneUnit(W, stage.clientHeight) : stage.clientHeight / DESKTOP_STAGE_UNITS;
       const need = Math.ceil(W / (PITCH * u)) + 3;
       const n = images.length;
       setCount(Math.max(n, Math.ceil(need / n) * n));
@@ -84,13 +94,22 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
     let startX = 0;
     let lastX = 0;
     let samples: { x: number; t: number }[] = [];
+    let phone = phoneMq.matches;
+    let idle = 0;
+    let drawn = NaN;
 
     const draw = () => {
       const P = PITCH * u;
       const L = count * P;
       const c = W / 2;
       // A short still arch curves over its own width, not the whole stage.
-      const half = loop ? Math.max(1, W / 2 - 14 * u) : (count * P) / 2 + 40 * u;
+      // Phones: a slightly gentler arch so the peeking neighbours stay readable.
+      const half = loop
+        ? phone
+          ? W * 0.575
+          : Math.max(1, W / 2 - 14 * u)
+        : (count * P) / 2 + 40 * u;
+      drawn = offset;
       for (let i = 0; i < count; i++) {
         const el = cardRefs.current[i];
         if (!el) continue;
@@ -98,6 +117,8 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
           ? ((((i * P + offset + L / 2) % L) + L) % L) - L / 2
           : (i - (count - 1) / 2) * P;
         const X = c + t * (1 + 0.083 * (t / half) ** 2);
+        // Phones cap the edge growth so the peeking cards stay inside the band.
+        const qMax = phone ? 0.95 : 1.45;
         const d = Math.min(1.45, Math.abs(X - c) / half);
         const w = (176 + 44 * d * d) * u;
         const xl = X - w / 2;
@@ -106,12 +127,12 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
           el.style.visibility = "hidden";
           continue;
         }
-        const ql = Math.min(1.45, Math.abs(xl - c) / half);
-        const qr = Math.min(1.45, Math.abs(xr - c) / half);
+        const ql = Math.min(qMax, Math.abs(xl - c) / half);
+        const qr = Math.min(qMax, Math.abs(xr - c) / half);
         const hl = (312 + 84 * ql ** 2.6) * u;
         const hr = (312 + 84 * qr ** 2.6) * u;
         const hMax = Math.max(hl, hr);
-        const cy = H * 0.5 - 10 * d * d * u;
+        const cy = H * 0.5 - 10 * Math.min(d, qMax) ** 2 * u;
         const yl = (hMax - hl) / 2;
         const yr = (hMax - hr) / 2;
         el.style.visibility = "";
@@ -133,7 +154,8 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
     const measure = () => {
       W = stage.clientWidth;
       H = stage.clientHeight;
-      u = phoneMq.matches ? Math.min(W / 540, H / 400) : H / DESKTOP_STAGE_UNITS;
+      phone = phoneMq.matches;
+      u = phone ? phoneUnit(W, H) : H / DESKTOP_STAGE_UNITS;
       // Static arches with few cards: never wider than the stage.
       if (!loop) u = Math.min(u, W / ((count + 0.4) * PITCH * 1.08));
       draw();
@@ -152,8 +174,16 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       if (!dragging) {
+        if (phone && nudge === null && !reduced && !focused) {
+          idle += dt;
+          if (idle > PHONE_ADVANCE) {
+            const P = PITCH * u;
+            nudge = Math.round(offset / P) * P - P;
+            idle = 0;
+          }
+        }
         if (nudge !== null) {
-          const k = 1 - Math.exp(-dt * 8);
+          const k = 1 - Math.exp(-dt * (phone ? 6 : 8));
           offset += (nudge - offset) * k;
           if (Math.abs(nudge - offset) < 0.5) {
             offset = nudge;
@@ -166,7 +196,8 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
           if (Math.abs(velocity) < 1) velocity = 0;
         }
       }
-      draw();
+      // Nothing moved (phone between advances, or a paused hover): skip the clip-path work.
+      if (offset !== drawn) draw();
       raf = requestAnimationFrame(tick);
     };
     const start = () => {
@@ -233,6 +264,19 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
         velocity = dtS > 0.005 ? (e.clientX - first.x) / dtS : 0;
         velocity = Math.max(-4000, Math.min(4000, velocity));
         if (now - samples[samples.length - 1].t > 80) velocity = 0;
+        if (phone) {
+          // Momentum, then settle on the nearest card (at most two cards per flick).
+          const P = PITCH * u;
+          const throwBy = Math.max(-2 * P, Math.min(2 * P, velocity / 3));
+          nudge = Math.round((offset + throwBy) / P) * P;
+          velocity = 0;
+          idle = -PHONE_PAUSE;
+          if (reduced) {
+            offset = nudge;
+            nudge = null;
+            draw();
+          }
+        }
       }
       dragging = false;
       stage.classList.remove("ar-grabbing");
@@ -248,6 +292,7 @@ export function AppReel({ images, label, hint = "drag me" }: { images: ReelImage
       const base = nudge ?? offset;
       nudge = Math.round(base / P) * P + (e.key === "ArrowLeft" ? P : -P);
       velocity = 0;
+      idle = -PHONE_PAUSE;
       if (reduced) {
         offset = nudge;
         nudge = null;

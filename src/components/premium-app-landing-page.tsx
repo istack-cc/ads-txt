@@ -304,16 +304,22 @@ function StoreButton({
 
 type FloatProp = { src: string; kind: "shot" | "icon" };
 
-/** Up to four decorative props around the hero: two screenshot cards, two icon tiles. */
+/**
+ * The app's own screenshots around the hero. Desktop: one left, one right of the title.
+ * Phones: the same two plus a third (when there is one) fanned out under the copy.
+ */
 function getFloats(app: App): FloatProp[] {
-  // Only the app's own screenshots float beside the title: one left, one right.
   const shots = app.screenshots ?? [];
   if (shots.length === 0) return [];
-  return [
+  const floats: FloatProp[] = [
     { src: shots[0], kind: "shot" },
     { src: shots[1] ?? shots[0], kind: "shot" },
   ];
+  if (shots.length >= 3) floats.push({ src: shots[2], kind: "shot" });
+  return floats;
 }
+
+const FLOAT_SLOTS = ["l", "r", "c"] as const;
 
 export function PremiumAppLandingPage({
   app,
@@ -365,9 +371,17 @@ export function PremiumAppLandingPage({
           {floats.length > 0 && (
           <div className="ap-floats" aria-hidden="true">
             {floats.map((f, i) => (
-              <span key={i} className={`ap-float ap-float--${i === 0 ? "l" : "r"} ap-float--${f.kind}`}>
+              <span key={i} className={`ap-float ap-float--${FLOAT_SLOTS[i]} ap-float--${f.kind}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- decorative prop */}
-                <img src={f.src} alt="" width={f.kind === "shot" ? 270 : 120} height={f.kind === "shot" ? 540 : 120} decoding="async" />
+                <img
+                  src={f.src}
+                  alt=""
+                  width={f.kind === "shot" ? 270 : 120}
+                  height={f.kind === "shot" ? 540 : 120}
+                  decoding="async"
+                  // The third card is phone-only (hidden on desktop), so it must not load there.
+                  loading={i === 2 ? "lazy" : undefined}
+                />
               </span>
             ))}
           </div>

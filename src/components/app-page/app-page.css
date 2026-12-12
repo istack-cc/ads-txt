@@ -678,3 +678,220 @@
   .ap-h2--long { font-size: 22px; }
 }
 .ap [id] { scroll-margin-top: 76px; }
+
+/* ══ Phones (≤819px): its own composition, not the desktop squeezed down ══
+   Everything below is scoped to the phone breakpoint; desktop is untouched. */
+.ap-float--c { display: none; }
+
+@media (max-width: 819px) {
+  .ap { --ap-gap: clamp(60px, 15vw, 104px); --ap-pad: clamp(18px, 5.4vw, 40px); }
+  .ap [id] { scroll-margin-top: 72px; }
+
+  /* Hero: fills the first screen, the app's screens fan up from the bottom */
+  .ap-stage { min-height: calc(100svh - 68px); flex-direction: column; }
+  .ap-stage-inner { flex: none; padding: 12px var(--ap-pad) 0; }
+  .ap-crumbs ol { flex-wrap: nowrap; gap: 6px; font-size: 14px; white-space: nowrap; }
+  .ap-crumbs li { flex: none; gap: 6px; }
+  .ap-crumbs li[aria-current] { flex: 0 1 auto; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; }
+  .ap-crumbs a { display: inline-block; padding-block: 13px; margin-block: -13px; }
+  .ap-crumbs li[aria-current]::before { margin-right: 6px; }
+  .ap-hero-copy { flex: none; width: 100%; max-width: 560px; padding-top: clamp(14px, 3.6svh, 36px); }
+  .ap-icon {
+    width: clamp(60px, 17vw, 88px);
+    border-radius: 23%;
+    filter: none;
+    box-shadow: 0 14px 26px -10px rgba(4, 40, 22, 0.55);
+  }
+  .ap-h1 { margin-top: 16px; font-size: clamp(42px, 13.4vw, 66px); line-height: 0.9; max-width: 8em; }
+  .ap-h1--long { font-size: clamp(34px, 11vw, 54px); max-width: 9em; }
+  .ap-h1--xlong { font-size: clamp(28px, 8.8vw, 42px); max-width: 11em; }
+  .ap-sub { margin-top: 10px; font-size: clamp(17px, 4.8vw, 22px); }
+  .ap-lede { margin-top: 12px; max-width: 27em; font-size: 15.5px; line-height: 1.5; }
+
+  /* Facts: one swipeable row of ink pills (centred when it fits) */
+  .ap-facts {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+    width: calc(100% + 2 * var(--ap-pad));
+    margin: 18px calc(-1 * var(--ap-pad)) 0;
+    padding: 0 var(--ap-pad);
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .ap-facts::-webkit-scrollbar { display: none; }
+  .ap-facts {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--ap-pad), #000 calc(100% - var(--ap-pad)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--ap-pad), #000 calc(100% - var(--ap-pad)), transparent);
+  }
+  /* No screenshots: the copy sits in the middle of the stage instead */
+  .ap-stage:not(:has(.ap-floats)) .ap-stage-inner { flex: 1 0 auto; padding-bottom: clamp(72px, 20vw, 120px); }
+  .ap-stage:not(:has(.ap-floats)) .ap-hero-copy { flex: 1 0 auto; }
+  .ap-facts > div { flex: none; align-items: center; min-height: 40px; padding: 0 14px; }
+  .ap-facts > div:first-child { margin-left: auto; }
+  .ap-facts > div:last-child { margin-right: auto; }
+  .ap-facts dt { font-size: 13px; }
+  .ap-facts dd { font-size: 14px; }
+  .ap-facts a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+
+  .ap-actions { margin-top: 20px; gap: 10px 22px; }
+  .ap-store { min-height: 58px; gap: 10px; padding: 0 24px 0 18px; }
+  .ap-store-main { font-size: 18px; }
+  .ap-store-sub { font-size: 13px; }
+  .ap-textlink { display: inline-block; padding-block: 14px; font-size: 16px; }
+
+  /* The fan: centre card + two tilted cards behind, cut by the stage edge */
+  .ap-floats {
+    --fw: min(47vw, 250px);
+    position: relative;
+    inset: auto;
+    order: 2;
+    flex: 1 0 auto;
+    display: block;
+    min-height: calc(var(--fw) * 1.18);
+    margin-top: clamp(22px, 4svh, 44px);
+    padding: 0;
+  }
+  .ap-float--shot {
+    --w: var(--fw);
+    position: absolute;
+    top: 0;
+    right: auto;
+    left: calc(50% - var(--w) / 2 + var(--x, 0px));
+    margin: 0;
+    filter: none;
+    border-radius: calc(var(--w) * 0.1);
+    box-shadow: 0 22px 40px -16px rgba(4, 40, 22, 0.6);
+  }
+  .ap-float--shot img { border-radius: calc(var(--w) * 0.1); }
+  .ap-float--l { z-index: 2; --r: -2deg; margin-top: 0; }
+  .ap-float--r,
+  .ap-float--c { z-index: 1; top: calc(var(--fw) * 0.14); --w: calc(var(--fw) * 0.84); }
+  .ap-float--r { --x: calc(var(--fw) * 0.64); --r: 9deg; }
+  .ap-float--c { display: block; --x: calc(var(--fw) * -0.64); --r: -9deg; }
+
+  /* Ribbon: a touch taller so the words read at phone scale */
+  .ap-ribbon svg { height: clamp(112px, 32vw, 168px); }
+
+  /* Sections */
+  .ap-h2,
+  .ap-split .ap-h2 { font-size: clamp(30px, 9.2vw, 44px); line-height: 1; max-width: 13em; }
+  .ap .ap-h2--long { font-size: clamp(26px, 7.6vw, 36px); }
+  .ap .ap-h2--sm { font-size: clamp(26px, 7.6vw, 36px); }
+  .ap-h3 { font-size: 19px; }
+  .ap-body { font-size: 16px; line-height: 1.6; }
+  .ap-kicker { margin-top: 14px; min-height: 34px; padding: 0 14px; font-size: 15px; }
+  .ap-head .ap-body { margin-top: 14px; }
+  .ap-kicker--row { padding: 0; }
+  .ap-kicker--row .ap-link { padding-block: 12px; margin-block: -12px; }
+
+  .ap-section--screens { padding-top: calc(var(--ap-gap) + clamp(26px, 8vw, 56px)); padding-bottom: clamp(48px, 12vw, 80px); }
+  .ap-section--screens .ap-head .ap-body { max-width: 30em; }
+
+  /* Features: icon rail + text, tight rhythm */
+  .ap-cols { margin-top: 32px; gap: 28px; }
+  .ap-cols li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; row-gap: 6px; align-items: start; }
+  .ap-cols .ap-dot { grid-row: span 2; margin: 0; }
+  .ap-cols .ap-h3 { padding-top: 10px; }
+
+  /* Steps: a swipeable row of numbered cards, the next one peeking */
+  .ap-steps {
+    display: flex;
+    gap: 12px;
+    margin: 28px calc(-1 * var(--ap-pad)) 0;
+    padding: 0 var(--ap-pad) 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--ap-pad);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    counter-reset: ap-step;
+  }
+  .ap-steps::-webkit-scrollbar { display: none; }
+  .ap-steps li {
+    flex: 0 0 min(80%, 340px);
+    gap: 10px;
+    padding: 22px 22px 26px;
+    border-radius: 24px;
+    scroll-snap-align: start;
+    counter-increment: ap-step;
+  }
+  .ap-steps li::before {
+    content: counter(ap-step, decimal-leading-zero);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--ist-ink);
+    color: #fff;
+    font: 800 14px/1 var(--ist-display);
+  }
+
+  .ap-split { gap: 28px; }
+  .ap-prose { gap: 24px; }
+  .ap-photos img { border-radius: 22px; }
+  .ap-rows { margin-top: 26px; }
+  .ap-row { padding: 18px 0; gap: 6px 16px; }
+  .ap-row-title { font-size: 18px; }
+  .ap-row-desc { font-size: 15px; }
+
+  .ap-faq { gap: 8px; }
+  .ap-faq details { border-radius: 22px; }
+  .ap-faq summary { min-height: 64px; padding: 12px 12px 12px 20px; gap: 14px; }
+  .ap-faq summary h3 { font-size: 17px; }
+  .ap-faq details > .ap-body { padding: 0 20px 20px; }
+
+  .ap-related-head { flex-wrap: nowrap; }
+  .ap-related { margin-top: 22px; gap: 8px; }
+  .ap-related-item { min-height: 52px; padding: 5px 18px 5px 5px; font-size: 15px; }
+  .ap-related-item img { width: 42px; height: 42px; }
+
+  /* Closing band */
+  .ap-cta { --ap-wave-h: clamp(56px, 16vw, 96px); padding: calc(var(--ap-wave-h) + 44px) 0 clamp(72px, 18vw, 110px); }
+  .ap-cta-icon { width: 80px; height: 80px; margin-bottom: 22px; filter: none; box-shadow: 0 16px 28px -10px rgba(4, 40, 22, 0.55); }
+  .ap-cta-body { margin: 14px auto 26px; font-size: 16px; max-width: 26em; }
+
+  /* Reel: bigger cards, the next one peeking in from each side */
+  .ar { margin-top: 28px; }
+  .ar-stage { height: min(124vw, 590px); }
+  .ar-note { margin-top: -14px; }
+  .ar-note span { font-size: 21px; }
+}
+
+/* Phone motion: the desktop choreography, kept to transform/opacity on big areas */
+@media (max-width: 819px) and (prefers-reduced-motion: no-preference) {
+  .ap-stage { animation-name: ap-fadein; }
+  .ap-float--l { animation-delay: 0.6s, 1.2s; }
+  .ap-float--r { animation-delay: 0.75s, 1.5s; }
+  .ap-float--c {
+    animation:
+      ap-pop 0.6s var(--ist-spring) 0.85s both,
+      ap-drift 7.5s ease-in-out 1.7s infinite alternate;
+  }
+  /* Blur only on headings; bigger blocks rise and fade (no full-area filter work) */
+  .ap-rv,
+  .ap-rv.ap-rv-in { filter: none; }
+  .ap-head.ap-rv,
+  .ap-h2.ap-rv { filter: blur(6px); }
+  .ap-head.ap-rv.ap-rv-in,
+  .ap-h2.ap-rv.ap-rv-in { filter: blur(0); }
+
+  /* Scroll story: as the hero leaves, the copy settles back and the fan lifts */
+  @supports (animation-timeline: scroll()) {
+    .ap-hero-copy { animation: ap-copyback linear both; animation-timeline: scroll(root); animation-range: 0px 70svh; }
+    .ap-floats { animation: ap-fanlift linear both; animation-timeline: scroll(root); animation-range: 0px 80svh; }
+  }
+
+  /* Low-end phones: no blur, no blended grain */
+  .ap-lite .ap-in { animation-name: ap-rise-lite; }
+  .ap-lite .ap-rv { filter: none !important; }
+  .ap-lite .ap-stage::after,
+  .ap-lite .ap-cta::after { display: none; }
+}
+@keyframes ap-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ap-rise-lite { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes ap-copyback { to { transform: translate3d(0, 40px, 0); opacity: 0.4; } }
+@keyframes ap-fanlift { to { transform: translate3d(0, -56px, 0) scale(1.05); } }

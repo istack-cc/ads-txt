@@ -9,6 +9,12 @@ import { useEffect, useRef } from "react";
  */
 export function AppPageMotion() {
   useEffect(() => {
+    // Low-end phones get the same choreography without blur (the CSS only uses
+    // .ap-lite inside the phone breakpoint, so desktop never changes).
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    if ((nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 3 || nav.connection?.saveData) {
+      document.querySelector(".ap")?.classList.add("ap-lite");
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const els = Array.from(document.querySelectorAll<HTMLElement>(".ap [data-reveal]"));
     const vh = window.innerHeight;
