@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /** Screen-space pose: x/y = phone centre as a viewport fraction, h = height as a fraction of viewport height, roll/pitch in degrees. */
@@ -19,9 +20,8 @@ export interface ScreenArt {
 
 const BODY_W = 0.78;
 const BODY_H = 1.6;
-const BODY_D = 0.1;
-const SCREEN_W = 0.71;
-const SCREEN_H = 1.53;
+const SCREEN_W = 0.732;
+const SCREEN_H = 1.552;
 const FOV = 26;
 const CAM_Z = 10;
 
@@ -38,28 +38,6 @@ function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-}
-
-function roundedPlane(w: number, h: number, r: number) {
-  const s = new THREE.Shape();
-  const x = -w / 2;
-  const y = -h / 2;
-  s.moveTo(x + r, y);
-  s.lineTo(x + w - r, y);
-  s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r);
-  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h);
-  s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r);
-  s.quadraticCurveTo(x, y, x + r, y);
-  const g = new THREE.ShapeGeometry(s, 16);
-  const pos = g.attributes.position;
-  const uv = g.attributes.uv;
-  for (let i = 0; i < pos.count; i++) {
-    uv.setXY(i, (pos.getX(i) + w / 2) / w, (pos.getY(i) + h / 2) / h);
-  }
-  return g;
 }
 
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
@@ -109,6 +87,7 @@ export class PhoneStage {
   private reduced: boolean;
   private onFrame?: (now: number) => void;
   private disposed = false;
+  private modelReady: Promise<void> = Promise.resolve();
   visible = true;
 
   constructor(private canvas: HTMLCanvasElement, opts: { reduced: boolean; onFrame?: (now: number) => void }) {
@@ -139,6 +118,7 @@ export class PhoneStage {
     this.backTex = new THREE.CanvasTexture(this.backCanvas);
     for (const t of [this.screenTex, this.backTex]) {
       t.colorSpace = THREE.SRGBColorSpace;
+      t.flipY = false;
       t.anisotropy = 4;
     }
     this.paintBlank();
@@ -150,71 +130,36 @@ export class PhoneStage {
     this.resize();
   }
 
+  /** Loads the Blender-made phone (public/models/phone.glb): meshes "Body", "Screen" (UV 0-1) and "Back" (UV 0-1). */
   private build() {
-    const body = new THREE.Mesh(
-      new RoundedBoxGeometry(BODY_W, BODY_H, BODY_D, 8, 0.11),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xf1ece1,
-        roughness: 0.34,
-        metalness: 0.15,
-        clearcoat: 1,
-        clearcoatRoughness: 0.18,
-        envMapIntensity: 1.2,
+    const draco = new DRACOLoader().setDecoderPath("/draco/");
+    const loader = new GLTFLoader().setDRACOLoader(draco);
+    this.modelReady = loader
+      .loadAsync("/models/phone.glb")
+      .then((gltf) => {
+        if (this.disposed) return;
+        gltf.scene.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          if (m.name === "Screen") {
+            m.material = new THREE.MeshBasicMaterial({ map: this.screenTex, toneMapped: false });
+          } else if (m.name === "Back") {
+            const mat = m.material as THREE.MeshPhysicalMaterial;
+            mat.map = this.backTex;
+            mat.color.set(0xffffff);
+            mat.envMapIntensity = 1.1;
+            mat.needsUpdate = true;
+          } else {
+            const mats = Array.isArray(m.material) ? m.material : [m.material];
+            for (const mat of mats as THREE.MeshStandardMaterial[]) mat.envMapIntensity = mat.metalness > 0.5 ? 1.6 : 1.2;
+          }
+        });
+        this.spin.add(gltf.scene);
       })
-    );
-    this.spin.add(body);
-
-    // Front glass (black bezel) + screen
-    const bezel = new THREE.Mesh(
-      roundedPlane(BODY_W - 0.03, BODY_H - 0.03, 0.095),
-      new THREE.MeshPhysicalMaterial({ color: 0x0c0f0d, roughness: 0.12, metalness: 0, clearcoat: 1, envMapIntensity: 0.9 })
-    );
-    bezel.position.z = BODY_D / 2 + 0.001;
-    this.spin.add(bezel);
-
-    const screen = new THREE.Mesh(
-      roundedPlane(SCREEN_W, SCREEN_H, 0.075),
-      new THREE.MeshBasicMaterial({ map: this.screenTex, toneMapped: false })
-    );
-    screen.position.z = BODY_D / 2 + 0.003;
-    this.spin.add(screen);
-
-    // Back plate with the app's icon
-    const back = new THREE.Mesh(
-      roundedPlane(BODY_W - 0.02, BODY_H - 0.02, 0.1),
-      new THREE.MeshPhysicalMaterial({ map: this.backTex, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.25, envMapIntensity: 1 })
-    );
-    back.position.z = -BODY_D / 2 - 0.001;
-    back.rotation.y = Math.PI;
-    this.spin.add(back);
-
-    // Camera bump
-    const bump = new THREE.Mesh(
-      new RoundedBoxGeometry(0.3, 0.3, 0.035, 4, 0.06),
-      new THREE.MeshPhysicalMaterial({ color: 0xe6e0d3, roughness: 0.3, clearcoat: 1, envMapIntensity: 1.2 })
-    );
-    bump.position.set(0.17, 0.56, -BODY_D / 2 - 0.016);
-    this.spin.add(bump);
-    const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x101512, roughness: 0.05, metalness: 0.4, clearcoat: 1 });
-    for (const [lx, ly] of [
-      [0.12, 0.61],
-      [0.22, 0.51],
-    ]) {
-      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.03, 32), lensMat);
-      lens.rotation.x = Math.PI / 2;
-      lens.position.set(lx, ly, -BODY_D / 2 - 0.04);
-      this.spin.add(lens);
-    }
-    // Side buttons
-    const btnMat = new THREE.MeshPhysicalMaterial({ color: 0xd9d2c3, roughness: 0.3, metalness: 0.2 });
-    for (const [y, h] of [
-      [0.42, 0.18],
-      [0.18, 0.12],
-    ]) {
-      const b = new THREE.Mesh(new RoundedBoxGeometry(0.02, h, 0.04, 2, 0.008), btnMat);
-      b.position.set(BODY_W / 2 + 0.006, y, 0);
-      this.spin.add(b);
-    }
+      .catch(() => {
+        /* model failed: canvas stays hidden, page still works */
+      })
+      .finally(() => draco.dispose());
   }
 
   private paintBlank() {
@@ -289,7 +234,7 @@ export class PhoneStage {
 
   /** Returns a promise that resolves when the first art is painted. */
   ready() {
-    return this.arts[0] ? this.paint(this.arts[0]) : Promise.resolve();
+    return Promise.all([this.modelReady, this.arts[0] ? this.paint(this.arts[0]) : null]).then(() => undefined);
   }
 
   measure() {
