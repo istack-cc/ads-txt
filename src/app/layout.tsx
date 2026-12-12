@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const SITE_URL =
@@ -10,6 +10,19 @@ const serif = Instrument_Serif({
   subsets: ["latin"],
   weight: ["400"],
   style: ["normal", "italic"],
+  display: "swap",
+});
+
+const display = Bricolage_Grotesque({
+  variable: "--font-display-face",
+  subsets: ["latin"],
+  weight: ["500", "700", "800"],
+  display: "swap",
+});
+
+const text = Inter({
+  variable: "--font-text-face",
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -82,7 +95,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${serif.variable} ${jakarta.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${serif.variable} ${jakarta.variable} ${display.variable} ${text.variable} h-full antialiased`}
     >
       <body
         className="min-h-full flex flex-col bg-background text-foreground"

@@ -1,71 +1,39 @@
 import { DEVELOPER_URL, IOS_DEVELOPER_URL, SUPPORT_EMAIL } from "@/data/apps";
+import { CATEGORIES_LIST } from "@/data/categories";
+import "./footer.css";
 
 export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer
-      id="site-footer"
-      aria-label="Site footer"
-      style={{
-        background: "#f9f9f9",
-        borderTop: "1px solid #eee",
-        padding: "48px 24px",
-        textAlign: "center",
-      }}
-    >
-      <div style={{ fontWeight: 800, fontSize: 22, marginBottom: 8, color: "#0f0f0f", letterSpacing: "-0.02em" }}>
-        iStack
+    <footer id="site-footer" className="ft" aria-label="Site footer">
+      <div className="ft-top">
+        <p className="ft-line">
+          Small, free apps that do one job well. Built and kept up to date by one independent studio.
+        </p>
+        <nav className="ft-cols" aria-label="Footer navigation">
+          <div>
+            <h2>Stores</h2>
+            <a href={DEVELOPER_URL} target="_blank" rel="noopener noreferrer">Google Play</a>
+            <a href={IOS_DEVELOPER_URL} target="_blank" rel="noopener noreferrer">App Store</a>
+            <a href="/app-ads.txt">app-ads.txt</a>
+          </div>
+          <div>
+            <h2>Categories</h2>
+            {CATEGORIES_LIST.map((c) => (
+              <a key={c.id} href={`/category/${c.slug}/`}>{c.name}</a>
+            ))}
+          </div>
+          <div>
+            <h2>Studio</h2>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+            <a href="/privacy/">Privacy</a>
+            <a href="/terms/">Terms</a>
+          </div>
+        </nav>
       </div>
-      <p style={{ fontSize: 13, color: "#999", marginBottom: 24 }}>
-        Built by one person. All apps free, forever.
-      </p>
-
-      <nav
-        aria-label="Footer navigation"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "20px 28px",
-          justifyContent: "center",
-          marginBottom: 24,
-        }}
-      >
-        <FooterLink href={DEVELOPER_URL} external>Google Play</FooterLink>
-        <FooterLink href={IOS_DEVELOPER_URL} external>App Store</FooterLink>
-        <FooterLink href="/app-ads.txt" external>app-ads.txt</FooterLink>
-        <FooterLink href="/privacy/">Privacy</FooterLink>
-        <FooterLink href="/terms/">Terms</FooterLink>
-        <FooterLink href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</FooterLink>
-      </nav>
-
-      <p style={{ fontSize: 12, color: "#bbb" }}>© {year} iStack</p>
+      <p className="ft-name" aria-hidden="true">iStack</p>
+      <p className="ft-small">© {year} iStack. All apps free to start.</p>
     </footer>
-  );
-}
-
-function FooterLink({
-  href,
-  children,
-  external,
-}: {
-  href: string;
-  children: React.ReactNode;
-  external?: boolean;
-}) {
-  return (
-    <a
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      style={{
-        fontSize: 13,
-        fontWeight: 600,
-        color: "#555",
-        textDecoration: "none",
-      }}
-    >
-      {children}
-    </a>
   );
 }

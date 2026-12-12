@@ -50,3 +50,4 @@ seo/
 .firecrawl/
 .firecrawl-*.json
 .qa/
+.dev.log

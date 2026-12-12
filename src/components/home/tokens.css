@@ -1,0 +1,36 @@
+/* iStack revamp design tokens (shared by every home component). Reference these, never raw hex. */
+:root {
+  /* Stage: saturated green field (Butterly-style stage, our own colour) */
+  --ist-stage: #1c7a4f;
+  --ist-glow: rgba(74, 186, 125, 0.95);
+  --ist-glow-2: rgba(54, 160, 106, 0.55);
+  --ist-deep: #0d4a2e;
+  --ist-vignette: #155f3d;
+  /* Light grounds */
+  --ist-paper: #f4f1ea;      /* warm paper (Folio) */
+  --ist-mint: #eef5e6;       /* soft mint studio (Reelmark) */
+  --ist-cream: #f5f1e6;      /* ribbon / wave bands */
+  --ist-badge: #dae7c7;
+  /* Inks */
+  --ist-ink: #0b2a1c;        /* dark pills, buttons, headlines on light */
+  --ist-ink-2: #141414;
+  --ist-mute: #6f7a71;
+  --ist-dark: #0f1411;       /* manifesto ground */
+  --ist-dark-mute: #6e7a72;
+  /* Accents */
+  --ist-sun: #ffd84d;        /* highlight, active marks */
+  --ist-peach: #f2b58f;
+  --ist-sky: #b9dcef;
+  --ist-lilac: #cfc6ee;
+  /* Type */
+  --ist-display: var(--font-display-face), "Bricolage Grotesque", system-ui, sans-serif;
+  --ist-text: var(--font-text-face), "Inter", system-ui, sans-serif;
+  /* Motion */
+  --ist-out: cubic-bezier(.22, 1, .36, 1);
+  --ist-spring: cubic-bezier(.34, 1.56, .64, 1);
+  /* Design unit: 1 design px on a 1440x900 frame; small screens use a 390x844 frame */
+  --u: min(100vw / 1440, 100vh / 900);
+}
+@media (max-width: 819px), (max-aspect-ratio: 4/5) {
+  :root { --u: min(100vw / 390, 100vh / 844); }
+}

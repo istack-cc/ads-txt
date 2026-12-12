@@ -1,0 +1,60 @@
+.ft {
+  position: relative;
+  z-index: 8;
+  background: var(--ist-ink);
+  color: var(--ist-cream);
+  font-family: var(--ist-text);
+  padding: clamp(56px, 8vw, 120px) clamp(20px, 4vw, 56px) 28px;
+  overflow: hidden;
+}
+.ft-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.ft-line {
+  margin: 0;
+  font-family: var(--ist-display);
+  font-weight: 700;
+  font-size: clamp(24px, 2.6vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  max-width: 18em;
+}
+.ft-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ft-cols h2 {
+  margin: 0 0 14px;
+  font-family: var(--ist-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ist-sun);
+}
+.ft-cols a {
+  display: block;
+  padding: 5px 0;
+  color: var(--ist-cream);
+  font-size: 16px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color .25s, translate .3s var(--ist-out);
+}
+.ft-cols a:hover { color: #fff; translate: 4px 0; }
+.ft-cols a:focus-visible { outline: 3px solid var(--ist-sun); outline-offset: 2px; }
+.ft-name {
+  margin: clamp(40px, 6vw, 80px) 0 0;
+  font-family: var(--ist-display);
+  font-weight: 800;
+  font-size: 27.5vw;
+  line-height: .78;
+  letter-spacing: -0.06em;
+  color: var(--ist-stage);
+  text-align: center;
+  user-select: none;
+}
+.ft-small { margin: 18px 0 0; font-size: 14px; color: rgba(245, 241, 230, .7); }
+@media (max-width: 760px) {
+  .ft-top { grid-template-columns: 1fr; }
+  .ft-cols { grid-template-columns: 1fr 1fr; }
+}

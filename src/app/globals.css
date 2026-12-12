@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "lenis/dist/lenis.css";
+@import "../components/home/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -1773,3 +1774,18 @@
     transform: none;
   }
 }
+
+/* ─── Revamp: shared ───────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ist-ink);
+  color: #fff;
+  font-weight: 700;
+}
+.skip-link:focus { top: 16px; }
+.home-v2 { overflow-x: clip; }
