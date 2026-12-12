@@ -18,10 +18,10 @@ export interface ScreenArt {
   name: string;
 }
 
-const BODY_W = 0.78;
+const BODY_W = 0.803;
 const BODY_H = 1.6;
-const SCREEN_W = 0.732;
-const SCREEN_H = 1.552;
+const SCREEN_W = 0.68;
+const SCREEN_H = 1.491;
 const FOV = 26;
 const CAM_Z = 10;
 

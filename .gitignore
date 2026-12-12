@@ -51,3 +51,4 @@ seo/
 .firecrawl-*.json
 .qa/
 .dev.log
+/design/models/

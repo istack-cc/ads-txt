@@ -1,27 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  BadgeCheck,
-  Check,
-  Download,
-  ExternalLink,
-  ShieldCheck,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { ArrowUpRight, Download, Plus } from "lucide-react";
 import type { CSSProperties } from "react";
-import { PremiumAppGsap } from "@/components/premium-app-gsap";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Nav } from "@/components/nav";
+import { Footer } from "@/components/footer";
+import { ScreensStrip } from "@/components/app-page/screens-strip";
 import type { App, AppFaq } from "@/data/apps";
-import { cn } from "@/lib/utils";
+import "@/components/app-page/app-page.css";
 
 type DescSection = {
   heading?: string;
@@ -99,12 +84,17 @@ function getProofStats(app: App, category: CategoryLike) {
     ];
   }
 
-  return [
-    { value: app.rating ? app.rating.toFixed(1) : "4.6", label: "Rating" },
-    { value: formatInstalls(app.playStoreInstalls), label: "Reach" },
-    { value: "Free", label: "Start" },
-    { value: category.name, label: "Category" },
+  // Plain, verifiable facts only: rating and installs show when the data is real.
+  const installs = parseInt((app.playStoreInstalls ?? "0").replace(/\D/g, ""), 10) || 0;
+  const de = app.id === "pokewert" && category.name === "Dienstprogramme";
+  const stats: { value: string; label: string; href?: string }[] = [
+    { value: de ? "Kostenlos" : "Free", label: de ? "Preis" : "Start" },
+    { value: platformLabel(app), label: de ? "Plattform" : "Platform" },
   ];
+  if (app.rating) stats.push({ value: app.rating.toFixed(1), label: de ? "Bewertung" : "Rating" });
+  if (installs >= 100) stats.push({ value: formatInstalls(app.playStoreInstalls), label: "Installs" });
+  stats.push({ value: category.name, label: de ? "Kategorie" : "Category", href: `/category/${category.slug}/` });
+  return stats;
 }
 
 function getFeatures(app: App) {
@@ -211,6 +201,9 @@ function getLandingLabels(app: App, category: CategoryLike) {
 
   if (isGermanPokeWert) {
     return {
+      home: "Startseite",
+      features: `Was ${app.name} kann`,
+      viewScreens: "View screens",
       about: "Über",
       faq: "Häufige Fragen",
       ready: `Bereit für ${app.name}?`,
@@ -222,6 +215,9 @@ function getLandingLabels(app: App, category: CategoryLike) {
 
   if (app.id === "lgv-theory-test") {
     return {
+      home: "Home",
+      features: "What the LGV theory app covers",
+      viewScreens: "View screens",
       about: "UK test prep",
       faq: "LGV theory test questions",
       ready: "Ready to revise for your LGV theory test?",
@@ -233,6 +229,9 @@ function getLandingLabels(app: App, category: CategoryLike) {
   }
 
   return {
+    home: "Home",
+    features: `What ${app.name} does`,
+    viewScreens: "View screens",
     about: "About",
     faq: "Frequently asked questions",
     ready: `Ready to try ${app.name}?`,
@@ -265,44 +264,38 @@ function getOfficialSourceLinks(app: App) {
   ];
 }
 
-function PremiumDownloadLink({
+/** Long headings get a smaller phone size so they stay within two lines. */
+function h2Class(text: string) {
+  return text.length > 44 ? "ap-h2 ap-h2--long" : "ap-h2";
+}
+
+/** A body-only block that is really a title line (short, no sentence ending). */
+function isStandaloneTitle(section: DescSection) {
+  const body = section.body.trim();
+  return !section.heading && body.length < 70 && !body.includes("\n") && !/[.!?:]$/.test(body);
+}
+
+function StoreButton({
   app,
   href,
-  className,
-  compact = false,
+  tone = "ink",
 }: {
   app: App;
   href: string;
-  className?: string;
-  compact?: boolean;
+  tone?: "ink" | "light";
 }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(
-        buttonVariants({ size: compact ? "default" : "lg" }),
-        "group relative isolate min-h-12 overflow-hidden rounded-full border-0 bg-[linear-gradient(135deg,var(--app-accent)_0%,#111111_92%)] px-5 font-black text-white shadow-2xl shadow-[var(--app-accent)]/20 transition duration-300 hover:-translate-y-0.5 hover:text-white hover:shadow-[0_22px_54px_-18px_var(--app-accent)] focus-visible:ring-4 focus-visible:ring-[var(--app-accent-soft)]",
-        "before:absolute before:inset-y-0 before:left-[-40%] before:z-[-1] before:w-1/3 before:skew-x-[-18deg] before:bg-white/30 before:opacity-0 before:blur-sm before:transition-all before:duration-700 hover:before:left-[120%] hover:before:opacity-100",
-        compact ? "h-11 gap-2 px-5 text-sm" : "h-14 gap-3 px-6 text-base",
-        className
-      )}
+      className={`ap-store ap-store--${tone}`}
     >
-      <Download className={compact ? "size-4" : "size-5"} aria-hidden="true" />
-      <span className="flex flex-col items-start leading-none">
-        <span>{storeCtaLabel(app)}</span>
-        {!compact && (
-          <span className="mt-1 text-[11px] font-bold uppercase tracking-normal text-white/72">
-            {platformStore(app)}
-          </span>
-        )}
+      <Download className="ap-store-icon" aria-hidden="true" />
+      <span className="ap-store-text">
+        <span className="ap-store-main">{storeCtaLabel(app)}</span>
+        <span className="ap-store-sub">{platformStore(app)}</span>
       </span>
-      {!compact && (
-        <span className="ml-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-black uppercase tracking-normal text-[var(--app-accent)]">
-          Free
-        </span>
-      )}
     </a>
   );
 }
@@ -321,8 +314,11 @@ export function PremiumAppLandingPage({
   jsonLd,
 }: PremiumAppLandingPageProps) {
   const screenshots = app.screenshots ?? [];
-  const primaryScreens = screenshots.slice(0, 3);
-  const galleryScreens = screenshots.slice(0, app.id === "lgv-theory-test" ? 4 : 3);
+  const heroScreens = screenshots.slice(0, 3);
+  const stripImages = screenshots.map((src, index) => ({
+    src,
+    alt: `${app.name} screenshot ${index + 1}`,
+  }));
   const stats = getProofStats(app, category);
   const features = getFeatures(app);
   const lifestyleAssets = getLifestyleAssets(app);
@@ -334,10 +330,6 @@ export function PremiumAppLandingPage({
     0,
     getDescriptionSectionLimit(app)
   );
-  const accentStyle = {
-    "--app-accent": app.gradientFrom,
-    "--app-accent-soft": `${app.gradientFrom}16`,
-  } as CSSProperties;
 
   return (
     <>
@@ -345,410 +337,296 @@ export function PremiumAppLandingPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <a href="#main-content" className="ap-skip">
+        Skip to main content
+      </a>
+      <Nav />
 
-      <PremiumAppGsap>
-        <main
-          id="main-content"
-          className="min-h-screen bg-background text-foreground"
-          style={accentStyle}
-        >
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-background"
-          >
-            Skip to main content
-          </a>
-          <PremiumNav app={app} />
+      <main id="main-content" className="ap">
+        {/* Hero: identity, plain facts, one primary action, real screens */}
+        <section className="ap-hero" aria-labelledby="ap-title">
+          <div className="ap-wrap ap-hero-grid">
+            <div className="ap-hero-copy">
+              <nav aria-label="Breadcrumb" className="ap-crumbs ap-in" style={{ "--d": 0 } as CSSProperties}>
+                <ol>
+                  <li>
+                    <Link href="/">{labels.home}</Link>
+                  </li>
+                  <li>
+                    <Link href={`/category/${category.slug}/`}>{category.name}</Link>
+                  </li>
+                  <li aria-current="page">{app.name}</li>
+                </ol>
+              </nav>
 
-          <section className="relative overflow-hidden px-5 pb-20 pt-24 md:px-8 lg:px-10">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(circle_at_82%_20%,var(--app-accent-soft),transparent_36%),linear-gradient(180deg,hsl(var(--background))_0%,transparent_74%)]" />
-            <div className="relative mx-auto grid min-h-[720px] w-full max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,0.76fr)]">
-              <div data-gsap="hero-copy" className="flex max-w-3xl flex-col items-start">
-                <h1 className="max-w-4xl text-balance text-[56px] font-black leading-[0.92] tracking-normal text-foreground md:text-[82px] lg:text-[104px]">
-                  {app.name}
-                </h1>
-                <p className="mt-5 max-w-2xl text-balance text-2xl font-bold leading-tight text-[var(--app-accent)] md:text-4xl">
-                  {app.subtitle}
-                </p>
-                <p className="mt-6 max-w-xl text-pretty text-base font-medium leading-8 text-muted-foreground md:text-lg">
-                  {app.short_description || app.description}
-                </p>
-                <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                  <PremiumDownloadLink app={app} href={heroUrl} />
-                  <a
-                    href="#screens"
-                    className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 rounded-full px-6 font-bold")}
-                  >
-                    View screens
-                  </a>
-                </div>
-              </div>
+              <Image
+                src={app.iconUrl}
+                alt={`${app.name} icon`}
+                width={88}
+                height={88}
+                className="ap-icon ap-in"
+                style={{ "--d": 1 } as CSSProperties}
+                priority
+                unoptimized
+              />
+              <h1 id="ap-title" className={`ap-h1 ap-in${app.name.length > 18 ? " ap-h1--long" : ""}${app.name.length > 26 ? " ap-h1--xlong" : ""}`} style={{ "--d": 2 } as CSSProperties}>
+                {app.name}
+              </h1>
+              <p className="ap-sub ap-in" style={{ "--d": 3 } as CSSProperties}>
+                {app.subtitle}
+              </p>
+              <p className="ap-lede ap-in" style={{ "--d": 4 } as CSSProperties}>
+                {app.short_description || app.description}
+              </p>
 
-              <div data-gsap="hero-media" className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-                <div className="absolute inset-x-8 bottom-4 h-16 rounded-full bg-foreground/10 blur-2xl" />
-                <div data-gsap="float" className="relative min-h-[520px]">
-                  {primaryScreens.length > 0 ? (
-                    primaryScreens.map((src, index) => (
-                      <div
-                        key={src}
-                        className={cn(
-                          "absolute overflow-hidden rounded-[2rem] border bg-card p-2 shadow-2xl shadow-foreground/10",
-                          index === 0 && "left-1/2 top-0 z-30 w-[250px] -translate-x-1/2 md:w-[282px]",
-                          index === 1 && "left-0 top-24 z-20 w-[210px] -rotate-6 opacity-90 md:w-[236px]",
-                          index === 2 && "right-0 top-28 z-10 w-[210px] rotate-6 opacity-90 md:w-[236px]"
-                        )}
-                      >
-                        <Image
-                          src={src}
-                          alt={`${app.name} screenshot ${index + 1}`}
-                          width={360}
-                          height={760}
-                          className="aspect-[9/19] w-full rounded-[1.55rem] object-cover object-top"
-                          priority={index === 0}
-                          unoptimized
-                        />
-                      </div>
-                    ))
-                  ) : (
-                    <Card className="absolute left-1/2 top-16 grid size-[320px] -translate-x-1/2 place-items-center rounded-[2rem]">
-                      <Image
-                        src={app.iconUrl}
-                        alt={`${app.name} icon`}
-                        width={168}
-                        height={168}
-                        className="size-40 rounded-[2rem] object-cover shadow-xl shadow-foreground/10"
-                        unoptimized
-                      />
-                    </Card>
-                  )}
-                  <Badge
-                    variant="outline"
-                    className="absolute bottom-14 left-1/2 z-40 -translate-x-1/2 gap-2 rounded-full border-background bg-background/90 px-4 py-2 text-[var(--app-accent)] shadow-lg shadow-foreground/5 backdrop-blur"
-                  >
-                    <Sparkles aria-hidden="true" />
-                    {platformLabel(app)}
-                  </Badge>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative mx-auto grid max-w-7xl gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
-              {stats.map((stat) => (
-                <div key={stat.label} data-gsap="proof-item" className="bg-background p-5">
-                  <strong className="block text-2xl font-black text-foreground">{stat.value}</strong>
-                  <span className="mt-1 block text-xs font-bold uppercase tracking-normal text-muted-foreground">
-                    {stat.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section id="screens" className="scroll-mt-24 border-t px-5 py-20 md:px-8 lg:px-10">
-            <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.72fr_1fr]">
-              <div className="max-w-xl">
-                <p className="text-sm font-bold text-[var(--app-accent)]">{screensIntro.eyebrow}</p>
-                <h2 className="mt-3 text-balance text-4xl font-black leading-tight md:text-6xl">
-                  {screensIntro.title}
-                </h2>
-                <p className="mt-5 text-pretty text-base leading-8 text-muted-foreground">
-                  {screensIntro.body}
-                </p>
-              </div>
-              <div className={cn("grid gap-4 sm:grid-cols-2", galleryScreens.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
-                {(galleryScreens.length ? galleryScreens : [app.iconUrl, app.bannerUrl, app.iconUrl]).map((src, index) => (
-                  <Card key={`${src}-${index}`} className="overflow-hidden rounded-lg">
-                    <CardContent className="p-2">
-                      <Image
-                        src={src}
-                        alt={`${app.name} screenshot ${index + 1}`}
-                        width={320}
-                        height={680}
-                        className="aspect-[9/19] w-full rounded-md object-cover object-top"
-                        unoptimized
-                      />
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section id="proof" className="scroll-mt-24 px-5 py-20 md:px-8 lg:px-10">
-            <div className="mx-auto max-w-7xl">
-              <div className="grid gap-4 md:grid-cols-3">
-                {features.map((feature, index) => {
-                  const Icon = [BadgeCheck, ShieldCheck, Star][index] ?? BadgeCheck;
-                  return (
-                    <Card key={feature.title} className="rounded-lg">
-                      <CardHeader>
-                        <Icon className="text-[var(--app-accent)]" aria-hidden="true" />
-                        <CardTitle>{feature.title}</CardTitle>
-                        <CardDescription>{feature.description}</CardDescription>
-                      </CardHeader>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {lifestyleAssets.length > 0 && (
-            <section className="border-y bg-muted/35 px-5 py-20 md:px-8 lg:px-10">
-              <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.48fr_1fr] lg:items-end">
-                <div>
-                  <p className="text-sm font-bold text-[var(--app-accent)]">Beach-ready</p>
-                  <h2 className="mt-3 text-balance text-4xl font-black leading-tight md:text-5xl">
-                    Plan sun time with a calmer visual story.
-                  </h2>
-                  <p className="mt-5 text-pretty text-base leading-8 text-muted-foreground">
-                    The page now pairs the app screenshots with warm lifestyle assets that match the UV, SPF,
-                    and tanning use case without crowding the product UI.
-                  </p>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {lifestyleAssets.map((asset, index) => (
-                    <figure
-                      key={asset.src}
-                      className={cn(
-                        "overflow-hidden rounded-lg border bg-background p-2 shadow-sm",
-                        index === 1 && "sm:translate-y-8"
-                      )}
-                    >
-                      <Image
-                        src={asset.src}
-                        alt={asset.alt}
-                        width={1536}
-                        height={1024}
-                        className="aspect-[4/3] w-full rounded-md object-cover"
-                        sizes="(min-width: 1024px) 34vw, (min-width: 640px) 46vw, 100vw"
-                      />
-                    </figure>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          <section className="border-y bg-muted/35 px-5 py-20 md:px-8 lg:px-10">
-            <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.56fr_1fr]">
-              <div>
-                <p className="text-sm font-bold text-[var(--app-accent)]">{howToIntro.eyebrow}</p>
-                <h2 className="mt-3 text-balance text-4xl font-black leading-tight md:text-5xl">
-                  {howToIntro.title}
-                </h2>
-              </div>
-              <div className="grid gap-px overflow-hidden rounded-lg border bg-border">
-                {howToSteps.map((step, index) => (
-                  <article key={step.name} className="grid gap-5 bg-background p-5 md:grid-cols-[4rem_1fr]">
-                    <span className="text-sm font-black text-[var(--app-accent)]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <h3 className="text-lg font-black">{step.name}</h3>
-                      <p className="mt-2 text-sm leading-7 text-muted-foreground">{step.text}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="px-5 py-20 md:px-8 lg:px-10">
-            <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.58fr_1fr]">
-              <div>
-                <p className="text-sm font-bold text-[var(--app-accent)]">{labels.about}</p>
-                <h2 className="mt-3 text-balance text-4xl font-black leading-tight md:text-5xl">
-                  {app.name}
-                </h2>
-                <a
-                  href={devUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground"
-                >
-                  iStack
-                  <ExternalLink aria-hidden="true" />
-                </a>
-              </div>
-              <div className="grid gap-4">
-                {sections.map((section, index) => (
-                  <Card key={index} className="rounded-lg">
-                    <CardHeader>
-                      {section.heading && <CardTitle>{section.heading}</CardTitle>}
-                      <CardDescription className="text-base leading-8">{section.body}</CardDescription>
-                    </CardHeader>
-                  </Card>
-                ))}
-                {officialSourceLinks.length > 0 && (
-                  <Card className="rounded-lg">
-                    <CardHeader>
-                      <CardTitle>Official checks</CardTitle>
-                      <CardDescription className="text-base leading-8">
-                        Confirm current test rules, booking steps, fees, documents, and pass requirements with official UK sources before relying on any revision app.
-                      </CardDescription>
-                      <div className="flex flex-wrap gap-2 pt-2">
-                        {officialSourceLinks.map((link) => (
-                          <a
-                            key={link.href}
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={cn(
-                              buttonVariants({ variant: "outline", size: "sm" }),
-                              "rounded-full"
-                            )}
-                          >
-                            {link.label}
-                            <ExternalLink aria-hidden="true" className="ml-1 size-3.5" />
-                          </a>
-                        ))}
-                      </div>
-                    </CardHeader>
-                  </Card>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {relatedSeoLinks.length > 0 && (
-            <section className="border-t px-5 py-20 md:px-8 lg:px-10">
-              <div className="mx-auto max-w-7xl">
-                <h2 className="text-3xl font-black tracking-normal">Related guides</h2>
-                <div className="mt-6 grid gap-4 md:grid-cols-3">
-                  {relatedSeoLinks.map((link) => (
-                    <Card key={link.href} className="rounded-lg transition hover:-translate-y-0.5">
-                      <Link href={link.href}>
-                        <CardHeader>
-                          <CardTitle className="text-base">{link.title}</CardTitle>
-                          <CardDescription>{link.description}</CardDescription>
-                        </CardHeader>
-                      </Link>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          <section id="faq" className="scroll-mt-24 border-t px-5 py-20 md:px-8 lg:px-10">
-            <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.55fr_1fr]">
-              <h2 className="text-balance text-4xl font-black leading-tight md:text-5xl">
-                {labels.faq}
-              </h2>
-              <dl className="grid gap-px overflow-hidden rounded-lg border bg-border">
-                {faqs.map((faq) => (
-                  <details key={faq.question} className="group bg-background p-5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black">
-                      {faq.question}
-                      <Check className="text-[var(--app-accent)] transition group-open:rotate-45" aria-hidden="true" />
-                    </summary>
-                    <dd className="mt-4 text-sm leading-7 text-muted-foreground">{faq.answer}</dd>
-                  </details>
+              <dl className="ap-facts ap-in" style={{ "--d": 5 } as CSSProperties}>
+                {stats.map((stat) => (
+                  <div key={stat.label}>
+                    <dt>{stat.label}</dt>
+                    <dd>{stat.href ? <Link href={stat.href}>{stat.value}</Link> : stat.value}</dd>
+                  </div>
                 ))}
               </dl>
-            </div>
-          </section>
 
-          <section className="px-5 py-20 md:px-8 lg:px-10">
-            <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-lg border bg-foreground p-6 text-background md:grid-cols-[1fr_auto] md:p-8">
-              <div>
-                <h2 className="text-balance text-3xl font-black leading-tight md:text-5xl">
-                  {labels.ready}
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm leading-7 text-background/70">
-                  {labels.readyBody}
+              <div className="ap-actions ap-in" style={{ "--d": 6 } as CSSProperties}>
+                <StoreButton app={app} href={heroUrl} />
+                <a href="#screens" className="ap-textlink">
+                  {labels.viewScreens}
+                </a>
+              </div>
+            </div>
+
+            <div className="ap-hero-media ap-in" style={{ "--d": 3 } as CSSProperties}>
+              {heroScreens.length > 0 ? (
+                <div className={`ap-hero-screens ap-hero-screens--${heroScreens.length}`}>
+                  {heroScreens.map((src, index) => (
+                    <Image
+                      key={src}
+                      src={src}
+                      alt={`${app.name} screenshot ${index + 1}`}
+                      width={360}
+                      height={760}
+                      className="ap-hero-shot"
+                      priority={index === 0}
+                      unoptimized
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Image
+                  src={app.iconUrl}
+                  alt={`${app.name} icon`}
+                  width={168}
+                  height={168}
+                  className="ap-hero-icon"
+                  unoptimized
+                />
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Screenshot strip */}
+        <section id="screens" className="ap-section ap-section--screens" aria-labelledby="ap-screens">
+          <div className="ap-wrap ap-head" data-reveal>
+            <h2 id="ap-screens" className={h2Class(screensIntro.title)}>{screensIntro.title}</h2>
+            <p className="ap-kicker">{screensIntro.eyebrow}</p>
+            <p className="ap-body">{screensIntro.body}</p>
+          </div>
+          {stripImages.length > 0 && <ScreensStrip images={stripImages} />}
+        </section>
+
+        {/* Key features, plain text */}
+        <section id="proof" className="ap-section" aria-labelledby="ap-features">
+          <div className="ap-wrap">
+            <h2 id="ap-features" className={h2Class(labels.features)} data-reveal>{labels.features}</h2>
+            <ul className="ap-cols">
+              {features.map((feature) => (
+                <li key={feature.title} data-reveal>
+                  <h3 className="ap-h3">{feature.title}</h3>
+                  <p className="ap-body">{feature.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {lifestyleAssets.length > 0 && (
+          <section className="ap-section" aria-labelledby="ap-lifestyle">
+            <div className="ap-wrap ap-split">
+              <div className="ap-head" data-reveal>
+                <h2 id="ap-lifestyle" className="ap-h2">Plan sun time with a calmer visual story.</h2>
+                <p className="ap-kicker">Beach-ready</p>
+                <p className="ap-body">
+                  The page now pairs the app screenshots with warm lifestyle assets that match the UV, SPF,
+                  and tanning use case without crowding the product UI.
                 </p>
               </div>
-              <PremiumDownloadLink app={app} href={footerUrl} className="shadow-white/10 hover:shadow-white/20" />
+              <div className="ap-photos">
+                {lifestyleAssets.map((asset) => (
+                  <Image
+                    key={asset.src}
+                    src={asset.src}
+                    alt={asset.alt}
+                    width={1536}
+                    height={1024}
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
+                    data-reveal
+                  />
+                ))}
+              </div>
             </div>
           </section>
+        )}
 
-          {relatedApps.length > 0 && (
-            <section className="border-t px-5 py-16 md:px-8 lg:px-10">
-              <div className="mx-auto max-w-7xl">
-                <div className="flex items-end justify-between gap-6">
-                  <h2 className="text-3xl font-black tracking-normal">{labels.more}</h2>
-                  <Link href={`/category/${category.slug}/`} className="text-sm font-bold text-muted-foreground hover:text-foreground">
-                    {labels.seeAll}
-                  </Link>
+        {/* How it works */}
+        <section className="ap-section ap-section--mint" aria-labelledby="ap-howto">
+          <div className="ap-wrap">
+            <div className="ap-head" data-reveal>
+              <h2 id="ap-howto" className={h2Class(howToIntro.title)}>{howToIntro.title}</h2>
+              <p className="ap-kicker">{howToIntro.eyebrow}</p>
+            </div>
+            <ol className="ap-cols">
+              {howToSteps.map((step) => (
+                <li key={step.name} data-reveal>
+                  <h3 className="ap-h3">{step.name}</h3>
+                  <p className="ap-body">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* About: long description */}
+        <section className="ap-section" aria-labelledby="ap-about">
+          <div className="ap-wrap ap-split">
+            <div className="ap-head ap-sticky" data-reveal>
+              <h2 id="ap-about" className="ap-h2">{app.name}</h2>
+              <p className="ap-kicker">
+                {labels.about} ·{" "}
+                <a href={devUrl} target="_blank" rel="noopener noreferrer" className="ap-link">
+                  iStack
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              </p>
+            </div>
+            <div className="ap-prose">
+              {sections.map((section, index) =>
+                isStandaloneTitle(section) ? (
+                  <h3 key={index} className="ap-h3 ap-prose-title" data-reveal>
+                    {section.body}
+                  </h3>
+                ) : (
+                  <div key={index} data-reveal>
+                    {section.heading && <h3 className="ap-h3">{section.heading}</h3>}
+                    <p className="ap-body">{section.body}</p>
+                  </div>
+                )
+              )}
+              {officialSourceLinks.length > 0 && (
+                <div data-reveal>
+                  <h3 className="ap-h3">Official checks</h3>
+                  <p className="ap-body">
+                    Confirm current test rules, booking steps, fees, documents, and pass requirements with official UK sources before relying on any revision app.
+                  </p>
+                  <ul className="ap-inline-links">
+                    {officialSourceLinks.map((link) => (
+                      <li key={link.href}>
+                        <a href={link.href} target="_blank" rel="noopener noreferrer" className="ap-link">
+                          {link.label}
+                          <ArrowUpRight aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-                  {relatedApps.slice(0, 6).map((related) => (
-                    <Link key={related.id} href={`/apps/${related.id}/`} className="group rounded-lg border p-3 transition hover:-translate-y-0.5 hover:bg-muted/40">
+              )}
+            </div>
+          </div>
+        </section>
+
+        {relatedSeoLinks.length > 0 && (
+          <section className="ap-section" aria-labelledby="ap-guides">
+            <div className="ap-wrap">
+              <h2 id="ap-guides" className="ap-h2" data-reveal>Related guides</h2>
+              <ul className="ap-rows">
+                {relatedSeoLinks.map((link) => (
+                  <li key={link.href} data-reveal>
+                    <Link href={link.href} className="ap-row">
+                      <span className="ap-row-title">{link.title}</span>
+                      <span className="ap-row-desc">{link.description}</span>
+                      <ArrowUpRight className="ap-row-arrow" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {/* FAQ: native details, readable without JS */}
+        <section id="faq" className="ap-section" aria-labelledby="ap-faq">
+          <div className="ap-wrap ap-split">
+            <div className="ap-head ap-sticky" data-reveal>
+              <h2 id="ap-faq" className="ap-h2">{labels.faq}</h2>
+            </div>
+            <div className="ap-faq">
+              {faqs.map((faq) => (
+                <details key={faq.question} data-reveal>
+                  <summary>
+                    <h3>{faq.question}</h3>
+                    <Plus className="ap-faq-icon" aria-hidden="true" />
+                  </summary>
+                  <p className="ap-body">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {relatedApps.length > 0 && (
+          <section className="ap-section ap-section--related" aria-labelledby="ap-more">
+            <div className="ap-wrap">
+              <div className="ap-related-head" data-reveal>
+                <h2 id="ap-more" className="ap-h2 ap-h2--sm">{labels.more}</h2>
+                <Link href={`/category/${category.slug}/`} className="ap-link">
+                  {labels.seeAll}
+                  <ArrowUpRight aria-hidden="true" />
+                </Link>
+              </div>
+              <ul className="ap-related">
+                {relatedApps.slice(0, 6).map((related) => (
+                  <li key={related.id}>
+                    <Link href={`/apps/${related.id}/`} className="ap-related-item">
                       <Image
                         src={related.iconUrl}
                         alt={`${related.name} icon`}
-                        width={48}
-                        height={48}
-                        className="size-12 rounded-md object-cover"
+                        width={56}
+                        height={56}
                         unoptimized
                       />
-                      <p className="mt-4 line-clamp-2 text-sm font-bold leading-tight">{related.name}</p>
+                      <span>{related.name}</span>
                     </Link>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-        </main>
-      </PremiumAppGsap>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
-      <PremiumFooter />
+        {/* Closing call to action */}
+        <section className="ap-cta" aria-labelledby="ap-ready">
+          <div className="ap-wrap ap-cta-inner" data-reveal>
+            <div>
+              <h2 id="ap-ready" className={h2Class(labels.ready)}>{labels.ready}</h2>
+              <p className="ap-cta-body">{labels.readyBody}</p>
+            </div>
+            <StoreButton app={app} href={footerUrl} tone="light" />
+          </div>
+        </section>
+      </main>
+
+      <Footer />
     </>
-  );
-}
-
-function PremiumNav({ app }: { app: App }) {
-  return (
-    <header data-gsap="nav" className="fixed inset-x-0 top-0 z-50 px-4 py-4 md:px-8">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between rounded-full border bg-background/86 px-3 py-2 shadow-sm backdrop-blur-xl">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
-          <Image
-            src={app.iconUrl}
-            alt={`${app.name} icon`}
-            width={36}
-            height={36}
-            className="size-9 rounded-md object-cover"
-            unoptimized
-          />
-          <span className="truncate text-sm font-black text-foreground sm:text-base">
-            {app.name}
-          </span>
-        </Link>
-        <div className="hidden items-center gap-6 text-sm font-bold text-muted-foreground md:flex">
-          <a href="#screens" className="hover:text-foreground">Screens</a>
-          <a href="#proof" className="hover:text-foreground">Proof</a>
-          <a href="#faq" className="hover:text-foreground">FAQ</a>
-        </div>
-        <a
-          href="#screens"
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "hidden rounded-full px-4 font-bold sm:inline-flex")}
-        >
-          Preview
-        </a>
-      </nav>
-    </header>
-  );
-}
-
-function PremiumFooter() {
-  return (
-    <footer className="border-t bg-background px-5 py-10 text-foreground md:px-8 lg:px-10">
-      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 md:flex-row md:items-center">
-        <p className="text-sm text-muted-foreground">Copyright 2026 iStack. All rights reserved.</p>
-        <nav className="flex flex-wrap gap-5 text-sm font-bold text-muted-foreground">
-          <Link href="/privacy/" className="hover:text-foreground">
-            Privacy
-          </Link>
-          <Link href="/terms/" className="hover:text-foreground">
-            Terms
-          </Link>
-          <a href="mailto:contact@istack.cc" className="hover:text-foreground">
-            Contact
-          </a>
-        </nav>
-      </div>
-    </footer>
   );
 }
