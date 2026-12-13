@@ -68,22 +68,21 @@ Stack: Next.js 16 (`output: "export"`), React 19, Tailwind v4, three.js (GLTF + 
   - the homepage hero: `home-hero-*`;
   - the shelf grid: `shelf-grid-after-*`.
 
-## In progress (last commit is WIP)
+## Phone homepage (done, Dec 2026)
 
-A phone-homepage pass was mid-way. The last commit holds it as work in progress.
+The owner's phone feedback (overlaps, odd story transitions, 3D phone not fitting) is fixed in `phone-story.tsx`, `phone-story.css` and `phone-stage.ts`. Desktop (1024px and up) is pixel-identical apart from the moving ribbon and reel.
 
-- **What it changed:**
-  - Sections 2–4 share one pinned `100svh` screen on phones; the phone swings right, left, right, and each step's copy blurs and rises in.
-  - Lenis is skipped on touch-only devices.
-  - The 3D phone is not redrawn while at rest.
-  - The shelf animates only while on screen.
-- **What I asked for next, but it wasn't done:**
-  - Make the story phone much bigger (about 40–48% of the viewport height, filling the empty green under the copy). It is about 120px now.
-  - Turn the tiny three "principle" columns in the "No account. No clutter." step into a readable stacked list or full-size swipe cards.
+- **The canvas moves with the content on phones.** `phone-story.tsx` creates the canvas itself (not React). On desktop it is fixed over the page as before. On phones it sits inside the hero, then inside the pinned frame (`.ps-gl--in`), so the phone scrolls natively with its section. It can't lag the scroll, cross incoming text, or slide over the reel section on exit. `PhoneStage.frame()` takes an `override` pose on phones (`smallFrame()`), and all poses are fractions of the 100svh frame.
+- **Story phone.** It is hidden until step 0 is active, then pops in with `--ist-spring` and swings side to side. `fitSmallPoses()` sizes each step's phone to the room under that step's copy. During a swing, the size changes only on the side of the swap where the smaller phone belongs, so the phone never meets text and is never cut off.
+- **Short phones.** When a step leaves under 30% of the height for the phone (the principles step at 375×667 and 320×568), its list and button move into a right-hand column (`.is-side`) and the phone stands beside them.
+- **Steps.** Each step is 100svh. On touch devices `html.ps-snap` adds proximity scroll-snap to the step markers, including an end marker.
+- **Principles.** A stacked list at full body size.
+- Removed a stale duplicate phone media block that overrode the pinned layout and misplaced the grab areas.
+- Checked at 320×568, 360×780, 375×667, 390×844, 430×932 and 768×1024.
 
 ## Open items, in priority order
 
-1. **Phone version is still bad (owner's latest feedback).** "Things overlap, the transitions between screens in the scroll story feel weird, and the 3D phone mockup doesn't fit a phone screen. Fix all of that without changing the design style we've set for the site."
+1. ~~**Phone version is still bad (owner's latest feedback).**~~ Done, see "Phone homepage" above. "Things overlap, the transitions between screens in the scroll story feel weird, and the 3D phone mockup doesn't fit a phone screen. Fix all of that without changing the design style we've set for the site."
    - Check at 390×844, 375×667, 360×780 and 430×932, plus 320 and 768.
    - Nothing may overlap text.
    - The story steps need clean, natural transitions; consider simple scroll-snapped full-screen steps if the pinned crossfade feels odd.
