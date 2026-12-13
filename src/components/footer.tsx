@@ -2,6 +2,18 @@ import { DEVELOPER_URL, IOS_DEVELOPER_URL, SUPPORT_EMAIL } from "@/data/apps";
 import { CATEGORIES_LIST } from "@/data/categories";
 import "./footer.css";
 
+// Keyword-named links to the most searched app pages (internal linking for search).
+const POPULAR_APPS = [
+  { name: "Time Warp Scan", href: "/apps/time-warp-scan/" },
+  { name: "Color Scanner", href: "/apps/color-picker/" },
+  { name: "Font Generator", href: "/apps/font-generator/" },
+  { name: "Sticker Maker", href: "/apps/sticker-maker/" },
+  { name: "Photo Collage Maker", href: "/apps/photo-collage/" },
+  { name: "NFC Card Reader", href: "/apps/nfc-card-reader/" },
+  { name: "Pokemon Card Scanner", href: "/apps/pokewert/" },
+  { name: "Hairstyle Try On", href: "/apps/hair-cut/" },
+];
+
 export function Footer() {
   const year = new Date().getFullYear();
 
@@ -22,6 +34,12 @@ export function Footer() {
             <h2>Categories</h2>
             {CATEGORIES_LIST.map((c) => (
               <a key={c.id} href={`/category/${c.slug}/`}>{c.name}</a>
+            ))}
+          </div>
+          <div className="ft-pop">
+            <h2>Popular</h2>
+            {POPULAR_APPS.map((a) => (
+              <a key={a.href} href={a.href}>{a.name}</a>
             ))}
           </div>
           <div>

@@ -22,7 +22,8 @@
   letter-spacing: -0.02em;
   max-width: 18em;
 }
-.ft-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ft-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 1180px) and (min-width: 761px) { .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; } }
 .ft-cols h2 {
   margin: 0 0 14px;
   font-family: var(--ist-display);
@@ -61,6 +62,8 @@
   .ft-cols { grid-template-columns: 1fr 1fr; }
   .ft-cols a { padding: 11px 0; }
   .ft-cols > div:last-child { grid-column: 1 / -1; }
+  .ft-cols > .ft-pop { grid-column: 1 / -1; columns: 2; column-gap: 24px; }
+  .ft-cols > .ft-pop h2 { column-span: all; }
 }
 @media (max-width: 360px) {
   .ft-cols a[href^="mailto:"] { font-size: 15px; }

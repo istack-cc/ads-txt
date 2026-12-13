@@ -169,6 +169,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: CANONICAL,
     languages: {
+      en: ENGLISH_CANONICAL,
+      de: CANONICAL,
       "de-DE": CANONICAL,
       "de-AT": CANONICAL,
       "de-CH": CANONICAL,

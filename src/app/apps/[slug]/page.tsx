@@ -46,6 +46,8 @@ function getAppLanguageAlternates(app: App, canonical: string) {
   const germanCanonical = "/de/apps/pokewert/";
 
   return {
+    en: canonical,
+    de: germanCanonical,
     "en-US": canonical,
     "de-DE": germanCanonical,
     "de-AT": germanCanonical,
@@ -117,7 +119,7 @@ function buildAppTitle(app: App) {
   }
 
   if (app.id === "time-warp-scan") {
-    return "Time Warp Scan App - Warp Scanner & Effect | iStack";
+    return "Time Warp Scan App - Free Warp Scanner Camera | iStack";
   }
 
   if (app.id === "gps-photo") {
@@ -125,11 +127,11 @@ function buildAppTitle(app: App) {
   }
 
   if (app.id === "color-picker") {
-    return "Color Detector App - Color Code Scanner | iStack";
+    return "Color Scanner and Detector - Get HEX Color Codes | iStack";
   }
 
   if (app.id === "gimin") {
-    return "Gimin App - Create Gimin Style Images | iStack";
+    return "Gimin Style Photo Editor - Free AI Image Maker | iStack";
   }
 
   if (app.id === "lgv-theory-test") {
@@ -137,11 +139,27 @@ function buildAppTitle(app: App) {
   }
 
   if (app.id === "hair-cut") {
-    return "Hairstyle Try-On & Hair Color Changer | iStack";
+    return "Hairstyle Try On and Hair Color Changer | iStack";
   }
 
   if (app.id === "pokewert") {
-    return "PokeWert Karten Wert Scanner Deutschland | iStack";
+    return "Pokemon Card Value Scanner - PokeWert (EUR) | iStack";
+  }
+
+  if (app.id === "font-generator") {
+    return "Font Generator - Fancy Text and Cool Fonts to Copy | iStack";
+  }
+
+  if (app.id === "nfc-card-reader") {
+    return "NFC Card Reader - Free EMV Bank Card Scanner | iStack";
+  }
+
+  if (app.id === "photo-collage") {
+    return "Photo Collage Maker - Pic Grid, 500+ Layouts | iStack";
+  }
+
+  if (app.id === "sticker-maker") {
+    return "Sticker Maker for WhatsApp - Custom Photo Stickers | iStack";
   }
 
   const cleanedKeyword = cleanText(
@@ -172,7 +190,7 @@ function buildAppDescription(app: App) {
   }
 
   if (app.id === "time-warp-scan") {
-    return "Create scan warp videos, time warp effects, and viral freeze-frame distortions on Android. Free warp scanner camera app from iStack.";
+    return "Time Warp Scan lets you make viral warp scan videos, freeze-frame effects, and blue-line distortions free on Android. No sign-up to start.";
   }
 
   if (app.id === "gps-photo") {
@@ -180,11 +198,11 @@ function buildAppDescription(app: App) {
   }
 
   if (app.id === "color-picker") {
-    return "Identify colors from camera input and images on Android. Free color detector, color checker, and color code scanner from iStack.";
+    return "Color Scanner: point your camera or pick from a photo to identify any color and get exact HEX, RGB, and HSL codes. Free color detector on Android.";
   }
 
   if (app.id === "gimin") {
-    return "Download Gimin for iPhone and create Gimin-style AI images, face swaps, object removal edits, polaroid looks, cartoons, and headshots.";
+    return "Make Gimin-style AI photos free: turn any picture into the viral Gimin look with AI face swaps, polaroid effects, cartoons, and headshots on iPhone.";
   }
 
   if (app.id === "lgv-theory-test") {
@@ -192,11 +210,27 @@ function buildAppDescription(app: App) {
   }
 
   if (app.id === "hair-cut") {
-    return "Try hairstyles, hair colors, highlights, ombre, balayage, and haircut ideas on iPhone before a salon visit in the US or Canada.";
+    return "Hairstyle try on app: preview haircuts, hair colors, highlights, ombre, and balayage on your own photo before your next salon visit. Free on iPhone.";
   }
 
   if (app.id === "pokewert") {
-    return "Scan trading cards on iPhone, check Cardmarket-style EUR values, and track collections for Germany, Austria, Switzerland, and German speakers.";
+    return "Pokemon card value scanner for iPhone: scan trading cards, check Cardmarket-style EUR prices, and track your collection across Germany, Austria, and Switzerland.";
+  }
+
+  if (app.id === "font-generator") {
+    return "Font Generator turns plain text into 100-plus fancy fonts, cool symbols, and stylish text art you can copy and paste anywhere. Free on Android.";
+  }
+
+  if (app.id === "nfc-card-reader") {
+    return "NFC Card Reader scans bank and NFC cards, reads EMV chip data, and validates card numbers with a built-in IBAN checker. Free on Android.";
+  }
+
+  if (app.id === "photo-collage") {
+    return "Photo Collage Maker combines your pictures into grids and collages with 500-plus layouts, filters, stickers, text, and frames. Free on Android.";
+  }
+
+  if (app.id === "sticker-maker") {
+    return "Sticker Maker turns your photos into custom WhatsApp sticker packs. Auto-remove backgrounds, add text and emoji, then export free on Android.";
   }
 
   const base = cleanText(app.short_description || app.description);

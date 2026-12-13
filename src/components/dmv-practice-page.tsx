@@ -625,6 +625,20 @@ function LightFooter() {
           <a href="mailto:contact@istack.cc" className="inline-flex min-h-11 items-center hover:text-[#071322]">
             Contact
           </a>
+          {[
+            ["Time Warp Scan", "/apps/time-warp-scan/"],
+            ["Color Scanner", "/apps/color-picker/"],
+            ["Font Generator", "/apps/font-generator/"],
+            ["Sticker Maker", "/apps/sticker-maker/"],
+            ["Photo Collage Maker", "/apps/photo-collage/"],
+            ["NFC Card Reader", "/apps/nfc-card-reader/"],
+            ["Pokemon Card Scanner", "/apps/pokewert/"],
+            ["Hairstyle Try On", "/apps/hair-cut/"],
+          ].map(([name, href]) => (
+            <a key={href} href={href} className="inline-flex min-h-11 items-center hover:text-[#071322]">
+              {name}
+            </a>
+          ))}
         </nav>
       </div>
     </footer>

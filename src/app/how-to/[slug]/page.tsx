@@ -18,6 +18,42 @@ import "@/components/inner-page/inner-page.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://istack.cc";
 
+type RelatedTool = { name: string; href: string };
+
+// Hand-picked "Related tools" links under each guide's download box (internal linking for search).
+const RELATED_TOOLS: Record<string, RelatedTool[]> = {
+  "how-to-add-location-stamps-to-digital-photos": [{ name: "Photo Collage Maker", href: "/apps/photo-collage/" }],
+  "how-to-create-a-gimin-style-image": [
+    { name: "Hairstyle Try On", href: "/apps/hair-cut/" },
+    { name: "Photo Collage Maker", href: "/apps/photo-collage/" },
+  ],
+  "how-to-identify-colors-from-camera": [{ name: "Photo Collage Maker", href: "/apps/photo-collage/" }],
+  "how-to-make-a-photo-collage-on-android": [
+    { name: "Sticker Maker", href: "/apps/sticker-maker/" },
+    { name: "Font Generator", href: "/apps/font-generator/" },
+  ],
+  "how-to-make-a-time-warp-camera-effect": [
+    { name: "Photo Collage Maker", href: "/apps/photo-collage/" },
+    { name: "Sticker Maker", href: "/apps/sticker-maker/" },
+  ],
+  "how-to-prepare-for-the-lgv-theory-test-uk": [
+    { name: "DMV Practice Test", href: "/apps/dmv-practice-test/" },
+    { name: "Ontario G1 Test", href: "/apps/ontario-g1-test/" },
+  ],
+  "how-to-scan-documents-with-pdf-scanner": [{ name: "Signature Maker", href: "/apps/signature-maker/" }],
+  "how-to-sign-a-pdf-on-android-with-signature-maker": [{ name: "PDF Scanner", href: "/apps/pdf-scanner/" }],
+  "how-to-start-a-home-workout-routine-no-equipment": [{ name: "Step Counter", href: "/apps/step-counter/" }],
+  "how-to-track-daily-steps-with-step-counter": [{ name: "Home Workout", href: "/apps/home-workout/" }],
+  "how-to-use-cool-fonts-on-instagram-with-font-generator": [{ name: "Sticker Maker", href: "/apps/sticker-maker/" }],
+};
+
+// Guides whose intro opens by linking the app's own page.
+const INTRO_APP_LINK: Record<string, RelatedTool> = {
+  "how-to-translate-voice-in-real-time-with-translate-app": { name: "Translate", href: "/apps/speak-translate/" },
+};
+
+const relatedLinkStyle = { color: "var(--accent)" };
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
@@ -149,7 +185,16 @@ export default async function HowToPage({ params }: PageProps) {
           className="mb-10 text-base leading-relaxed"
           style={{ color: "var(--muted-foreground)", fontFamily: "var(--font-outfit)" }}
         >
-          {article.description}
+          {(() => {
+            const intro = INTRO_APP_LINK[article.slug];
+            if (!intro || !article.description.startsWith(intro.name)) return article.description;
+            return (
+              <>
+                <a style={relatedLinkStyle} className="hover:underline underline-offset-2" href={intro.href}>{intro.name}</a>
+                {article.description.slice(intro.name.length)}
+              </>
+            );
+          })()}
         </p>
 
         {/* Steps */}
@@ -224,6 +269,18 @@ export default async function HowToPage({ params }: PageProps) {
             <p className="mb-4 text-sm" style={{ color: "var(--muted-foreground)", fontFamily: "var(--font-outfit)" }}>
               No account required. Download on {app.platform === "ios" ? "the App Store" : "Google Play"}.
             </p>
+            {RELATED_TOOLS[article.slug] && (
+              <p className="mb-4 text-sm" style={{ color: "var(--muted-foreground)", fontFamily: "var(--font-outfit)" }}>
+                Related tools:{" "}
+                {RELATED_TOOLS[article.slug].map((tool, i, all) => (
+                  <span key={tool.href}>
+                    {i > 0 && (i === all.length - 1 ? " and " : ", ")}
+                    <a style={relatedLinkStyle} className="hover:underline underline-offset-2" href={tool.href}>{tool.name}</a>
+                  </span>
+                ))}
+                .
+              </p>
+            )}
             <a
               href={storeUrl}
               target="_blank"

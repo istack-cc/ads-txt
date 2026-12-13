@@ -24,6 +24,37 @@ import {
   generateWebSiteSchema,
 } from "@/lib/schema";
 
+import type { Metadata } from "next";
+
+const HOME_SHARE_TITLE = "iStack Free Apps - Android & iPhone Tools, No Account";
+const HOME_SHARE_DESCRIPTION =
+  "Browse 52 free iStack Android and iPhone apps for photos, documents, utilities, fitness, education, and voice tools.";
+const HOME_SHARE_IMAGE = {
+  url: "/generated/istack-og.png",
+  width: 1200,
+  height: 630,
+  alt: "iStack - 52 free Android and iPhone apps, no account needed",
+};
+
+// Branded share card for the homepage only (layout's openGraph is replaced here, so it is repeated in full).
+export const metadata: Metadata = {
+  openGraph: {
+    title: HOME_SHARE_TITLE,
+    description: HOME_SHARE_DESCRIPTION,
+    type: "website",
+    url: "/",
+    siteName: "iStack",
+    locale: "en_US",
+    images: [HOME_SHARE_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_SHARE_TITLE,
+    description: HOME_SHARE_DESCRIPTION,
+    images: [HOME_SHARE_IMAGE],
+  },
+};
+
 const jsonLd = generateGraph([
   generateOrganizationSchema(),
   generateWebSiteSchema(),
