@@ -116,6 +116,8 @@ export default function ResearchPage() {
   const avgRating =
     withRating.reduce((s, a) => s + (a.rating ?? 0), 0) /
     (withRating.length || 1);
+  // No store ratings are recorded in the app data yet; rating figures stay hidden until they are.
+  const hasRatings = withRating.length > 0;
   const rating45plus = withRating.filter((a) => (a.rating ?? 0) >= 4.5).length;
   const rating40to44 = withRating.filter(
     (a) => (a.rating ?? 0) >= 4.0 && (a.rating ?? 0) < 4.5
@@ -292,12 +294,14 @@ export default function ResearchPage() {
               with a median of {formatInstalls(medianInstalls)} installs per
               app.
             </li>
-            <li>
-              <strong>{avgRating.toFixed(2)} average rating</strong> across{" "}
-              {withRating.length} rated apps;{" "}
-              {Math.round((rating45plus / withRating.length) * 100)}% rated 4.5★
-              or higher.
-            </li>
+            {hasRatings && (
+              <li>
+                <strong>{avgRating.toFixed(2)} average rating</strong> across{" "}
+                {withRating.length} rated apps;{" "}
+                {Math.round((rating45plus / withRating.length) * 100)}% rated 4.5★
+                or higher.
+              </li>
+            )}
             <li>
               <strong>100% account-free</strong> — every app installs and runs
               without sign-up, email, or third-party login.
@@ -548,41 +552,43 @@ export default function ResearchPage() {
         </section>
 
         {/* Ratings */}
-        <section className="mb-12">
-          <h2
-            className="mb-4 text-2xl font-semibold"
-            style={{
-              fontFamily: "var(--font-display)",
-              color: "var(--foreground)",
-              fontVariationSettings: '"opsz" 36',
-            }}
-          >
-            Rating distribution
-          </h2>
-          <StatGrid
-            rows={[
-              { label: "Average rating", value: avgRating.toFixed(2) + " / 5" },
-              {
-                label: "Apps rated 4.5★+",
-                value: `${rating45plus} (${Math.round(
-                  (rating45plus / withRating.length) * 100
-                )}%)`,
-              },
-              {
-                label: "Apps rated 4.0–4.4★",
-                value: `${rating40to44} (${Math.round(
-                  (rating40to44 / withRating.length) * 100
-                )}%)`,
-              },
-              {
-                label: "Apps rated below 4.0★",
-                value: `${ratingUnder40} (${Math.round(
-                  (ratingUnder40 / withRating.length) * 100
-                )}%)`,
-              },
-            ]}
-          />
-        </section>
+        {hasRatings && (
+          <section className="mb-12">
+            <h2
+              className="mb-4 text-2xl font-semibold"
+              style={{
+                fontFamily: "var(--font-display)",
+                color: "var(--foreground)",
+                fontVariationSettings: '"opsz" 36',
+              }}
+            >
+              Rating distribution
+            </h2>
+            <StatGrid
+              rows={[
+                { label: "Average rating", value: avgRating.toFixed(2) + " / 5" },
+                {
+                  label: "Apps rated 4.5★+",
+                  value: `${rating45plus} (${Math.round(
+                    (rating45plus / withRating.length) * 100
+                  )}%)`,
+                },
+                {
+                  label: "Apps rated 4.0–4.4★",
+                  value: `${rating40to44} (${Math.round(
+                    (rating40to44 / withRating.length) * 100
+                  )}%)`,
+                },
+                {
+                  label: "Apps rated below 4.0★",
+                  value: `${ratingUnder40} (${Math.round(
+                    (ratingUnder40 / withRating.length) * 100
+                  )}%)`,
+                },
+              ]}
+            />
+          </section>
+        )}
 
         {/* Freshness */}
         <section className="mb-12">
@@ -640,10 +646,12 @@ export default function ResearchPage() {
               Play listing for each Android app. Apple does not publish install
               counts; iOS apps are excluded from install-count figures.
             </li>
-            <li>
-              <strong>Ratings:</strong> current store-listed aggregate star
-              rating (1–5 scale).
-            </li>
+            {hasRatings && (
+              <li>
+                <strong>Ratings:</strong> current store-listed aggregate star
+                rating (1–5 scale).
+              </li>
+            )}
             <li>
               <strong>Category:</strong> internal iStack SEO category, mapped
               to the {Object.keys(catCounts).length}-category taxonomy used on
