@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://istack.cc/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -14,55 +14,55 @@
   </url>
   <url>
     <loc>https://istack.cc/privacy/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://istack.cc/terms/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/sweet-camera/</loc>
-    <lastmod>2026-03-31T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-01T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/photo-collage/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-04-01T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/time-warp-scan/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-04-04T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/photo-vault/</loc>
-    <lastmod>2026-03-31T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-01T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/gps-photo/</loc>
-    <lastmod>2026-03-22T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-23T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/cut-paste-photo/</loc>
-    <lastmod>2026-03-25T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-26T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/sticker-maker/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-03-26T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://istack.cc/apps/font-generator/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-03-24T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -110,73 +110,73 @@
   </url>
   <url>
     <loc>https://istack.cc/apps/home-workout/</loc>
-    <lastmod>2026-03-31T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-01T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/step-counter/</loc>
-    <lastmod>2026-03-30T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-31T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/speed-test/</loc>
-    <lastmod>2026-03-31T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-01T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/nfc-card-reader/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-03-24T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/speaker-cleaner/</loc>
-    <lastmod>2026-03-30T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-31T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/guitar-tuner/</loc>
-    <lastmod>2026-03-30T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-31T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/ar-measure/</loc>
-    <lastmod>2026-04-03T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-04T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/mirror/</loc>
-    <lastmod>2026-03-23T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-24T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/color-picker/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-03-26T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/speedometer/</loc>
-    <lastmod>2026-03-25T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-26T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/screen-mirroring/</loc>
-    <lastmod>2026-03-23T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-24T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/hearing-amplifier/</loc>
-    <lastmod>2026-03-26T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-27T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -194,61 +194,61 @@
   </url>
   <url>
     <loc>https://istack.cc/apps/watch-faces/</loc>
-    <lastmod>2026-03-30T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-31T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/funky-smiles/</loc>
-    <lastmod>2026-03-31T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-01T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/kawaii-wallpaper/</loc>
-    <lastmod>2026-03-30T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-31T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/birthday-cards/</loc>
-    <lastmod>2026-03-31T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-01T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/wedding-invitation/</loc>
-    <lastmod>2026-03-26T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-27T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/smart-clock/</loc>
-    <lastmod>2026-03-27T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-28T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/edge-lighting/</loc>
-    <lastmod>2026-03-24T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-25T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/led-scroller/</loc>
-    <lastmod>2026-03-25T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-26T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/house-design/</loc>
-    <lastmod>2026-03-25T23:00:00.000Z</lastmod>
+    <lastmod>2026-03-26T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/voice-commands/</loc>
-    <lastmod>2025-09-02T23:00:00.000Z</lastmod>
+    <lastmod>2025-09-03T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -308,13 +308,13 @@
   </url>
   <url>
     <loc>https://istack.cc/apps/pokewert/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-06-03T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/hair-cut/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-06-09T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -326,7 +326,7 @@
   </url>
   <url>
     <loc>https://istack.cc/apps/gimin/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-06-09T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -344,253 +344,253 @@
   </url>
   <url>
     <loc>https://istack.cc/de/apps/pokewert/</loc>
-    <lastmod>2026-07-16T00:00:00.000Z</lastmod>
+    <lastmod>2026-06-03T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/productivity/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/ai-photo/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/utilities/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/health/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/education/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/personalization/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/voice-commands/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/best/best-free-pdf-scanner-apps-android/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/best/best-free-step-counter-apps-android/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/best/best-free-home-workout-apps-no-equipment/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/best/best-free-fancy-font-generator-apps/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/compare/pdf-scanner-vs-adobe-scan/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/compare/home-workout-vs-nike-training-club/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/compare/step-counter-vs-google-fit/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/compare/font-generator-vs-lingojam/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/compare/signature-maker-vs-docusign/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-scan-documents-with-pdf-scanner/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-use-cool-fonts-on-instagram-with-font-generator/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-start-a-home-workout-routine-no-equipment/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-track-daily-steps-with-step-counter/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-translate-voice-in-real-time-with-translate-app/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-make-a-time-warp-camera-effect/</loc>
-    <lastmod>2026-06-08T23:00:00.000Z</lastmod>
+    <lastmod>2026-06-09T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-identify-colors-from-camera/</loc>
-    <lastmod>2026-06-08T23:00:00.000Z</lastmod>
+    <lastmod>2026-06-09T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-add-location-stamps-to-digital-photos/</loc>
-    <lastmod>2026-06-08T23:00:00.000Z</lastmod>
+    <lastmod>2026-06-09T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-sign-a-pdf-on-android-with-signature-maker/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-eject-water-from-phone-speaker-with-speaker-cleaner/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-make-a-photo-collage-on-android/</loc>
-    <lastmod>2026-04-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-04-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-create-a-gimin-style-image/</loc>
-    <lastmod>2026-06-18T23:00:00.000Z</lastmod>
+    <lastmod>2026-06-19T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/how-to/how-to-prepare-for-the-lgv-theory-test-uk/</loc>
-    <lastmod>2026-06-21T23:00:00.000Z</lastmod>
+    <lastmod>2026-06-22T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/ocr/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/pdf/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/digital-signature/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/pedometer/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/nfc/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/background-removal/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/unicode-fonts/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/live-wallpaper/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/document-scanner/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/calorie-tracking/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/bodyweight-workout/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/ar-measurement/</loc>
-    <lastmod>2026-07-01T07:02:27.138Z</lastmod>
+    <lastmod>2026-12-13T14:41:43.832Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
