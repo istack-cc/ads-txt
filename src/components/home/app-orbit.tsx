@@ -86,7 +86,7 @@ interface Sim {
   running: boolean;
   raf: number;
   tick: ((now: number) => void) | null;
-  /** near the viewport (IntersectionObserver, 25% margin) */
+  /** on screen (IntersectionObserver) */
   near: boolean;
   /** coarse pointer: no floor shadows, no sheen writes */
   lite: boolean;
@@ -138,16 +138,42 @@ function platformLabel(p: HomeApp["platform"]) {
   return p === "both" ? "Android & iPhone" : p === "ios" ? "iPhone" : "Android";
 }
 
-/** Average colour of an icon, darkened, used for the slab edge. Same-origin only. */
+/* Edge sampling reads pixels back (a synchronous GPU readback in Chrome), ~4 ms a call at 4x CPU throttle.
+   Icons load while the page scrolls, so the work is queued and done in idle time, on one shared canvas. */
+let edgeCtx: CanvasRenderingContext2D | null | undefined;
+const edgeQueue: [HTMLImageElement, HTMLElement][] = [];
+let edgeScheduled = false;
 function sampleEdge(img: HTMLImageElement, slab: HTMLElement | null) {
-  if (!slab || !img.complete || !img.naturalWidth) return;
+  if (!slab) return;
+  edgeQueue.push([img, slab]);
+  if (edgeScheduled) return;
+  edgeScheduled = true;
+  const ric = window.requestIdleCallback ?? ((cb: IdleRequestCallback) => window.setTimeout(() => cb({ didTimeout: true, timeRemaining: () => 8 } as IdleDeadline), 200));
+  const run = (dl: IdleDeadline) => {
+    while (edgeQueue.length && (dl.didTimeout || dl.timeRemaining() > 2)) {
+      const [im, sl] = edgeQueue.shift()!;
+      sampleEdgeNow(im, sl);
+    }
+    if (edgeQueue.length) ric(run, { timeout: 2000 });
+    else edgeScheduled = false;
+  };
+  ric(run, { timeout: 2000 });
+}
+
+/** Average colour of an icon, darkened, used for the slab edge. Same-origin only. */
+function sampleEdgeNow(img: HTMLImageElement, slab: HTMLElement) {
+  if (!img.isConnected || !img.complete || !img.naturalWidth) return;
   try {
     const u = new URL(img.currentSrc || img.src, window.location.href);
     if (u.origin !== window.location.origin) return;
-    const c = document.createElement("canvas");
-    c.width = c.height = 8;
-    const ctx = c.getContext("2d", { willReadFrequently: true });
+    if (edgeCtx === undefined) {
+      const c = document.createElement("canvas");
+      c.width = c.height = 8;
+      edgeCtx = c.getContext("2d", { willReadFrequently: true });
+    }
+    const ctx = edgeCtx;
     if (!ctx) return;
+    ctx.clearRect(0, 0, 8, 8);
     ctx.drawImage(img, 0, 0, 8, 8);
     const d = ctx.getImageData(0, 0, 8, 8).data;
     let r = 0, g = 0, b = 0, n = 0;
@@ -665,9 +691,13 @@ export function AppOrbit({
       if (s.wT[i] !== tr) { s.wT[i] = tr; el.style.transform = tr; }
       const os = o < 0.02 ? "0" : o > 0.995 ? "1" : o.toFixed(2);
       if (s.wO[i] !== os) {
+        const was = s.wO[i];
         s.wO[i] = os;
         el.style.opacity = os;
         el.style.visibility = os === "0" ? "hidden" : "visible";
+        // An invisible tile still costs ~6 composited 3D layers (slab faces) on every commit; skip its subtree.
+        if (os === "0") el.style.contentVisibility = "hidden";
+        else if (was === "0") el.style.contentVisibility = "";
       }
       const zs = String(1000 + Math.round(p.z / 4) * 8);
       if (s.wZ[i] !== zs) { s.wZ[i] = zs; el.style.zIndex = zs; }
@@ -683,8 +713,12 @@ export function AppOrbit({
           if (s.wS[i] !== st) {
             s.wS[i] = st;
             const bar = st.indexOf("|");
+            const sop = st.slice(bar + 1);
             sh.style.transform = st.slice(0, bar);
-            sh.style.opacity = st.slice(bar + 1);
+            sh.style.opacity = sop;
+            // will-change keeps a layer even at opacity 0: drop hidden shadows from the tree
+            const off = sop === "0.00" ? "none" : "";
+            if (sh.style.display !== off) sh.style.display = off;
           }
         }
       }
@@ -768,20 +802,26 @@ export function AppOrbit({
     ro.observe(sec);
     window.addEventListener("resize", measure);
 
-    // run the loop only near the viewport and while the tab is visible
+    // run the loop only while the shelf is on screen and the tab is visible (paused tiles hold their pose)
     const ioRun = new IntersectionObserver(
       ([e]) => {
         s.near = e.isIntersecting;
+        inView.current = s.near;
         if (s.near) startLoop();
         else stopLoop();
       },
-      { rootMargin: "25% 0px", threshold: 0 },
+      { threshold: 0 },
     );
     ioRun.observe(sec);
-    const ioSeen = new IntersectionObserver(([e]) => {
-      inView.current = e.isIntersecting;
-    });
-    ioSeen.observe(sec);
+    // Far from the viewport the stage's 3D layers would still be committed with every frame elsewhere on the
+    // page; skip rendering them until the shelf comes within half a screen.
+    const ioFar = new IntersectionObserver(
+      ([e]) => {
+        stageRef.current?.classList.toggle("ao-far", !e.isIntersecting);
+      },
+      { rootMargin: "50% 0px", threshold: 0 },
+    );
+    ioFar.observe(sec);
     const onVis = () => (document.hidden ? stopLoop() : startLoop());
     document.addEventListener("visibilitychange", onVis);
     const ioIntro = new IntersectionObserver(
@@ -804,7 +844,7 @@ export function AppOrbit({
     return () => {
       ro.disconnect();
       ioRun.disconnect();
-      ioSeen.disconnect();
+      ioFar.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       ioIntro.disconnect();
       window.removeEventListener("resize", measure);
