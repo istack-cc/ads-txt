@@ -460,9 +460,26 @@
   .ps-float--d { left: 33%; top: 52%; width: calc(60 * var(--u)); }
   .ps-spin--0 { --x: .6; --y: .4; --h: .44; }
   .ps-spin--1, .ps-spin--2, .ps-spin--3 { --y: var(--sy, .84); --h: var(--sh, .24); }
-  .ps-spin--1, .ps-spin--3 { --x: .7; }
-  .ps-spin--2 { --x: .3; }
-  .ps-poster { left: 60%; top: calc(.4 * 100vh); top: calc(.4 * 100lvh); height: calc(.512 * 100vh); height: calc(.512 * 100lvh); }
+  /* The canvas sits inside the hero / the pinned frame here (phone-story.tsx), sized to the frame (100svh),
+     so poses, the poster and the grab areas are all fractions of 100svh. */
+  .ps-spin { top: calc(var(--y) * 100svh); height: calc(var(--h) * 100svh); }
+  .ps-poster { left: 60%; top: calc(.4 * 100vh); top: calc(.4 * 100svh); height: calc(.512 * 100vh); height: calc(.512 * 100svh); }
+  .ps-gl.ps-gl--in {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+  }
+  /* Story phone: pops in with the first step (spring, like the hero props), transform and opacity only. */
+  .ps-pin .ps-gl.ps-gl--in {
+    transition: opacity .5s ease-out, transform .9s var(--ist-spring);
+  }
+  .ps-pin .ps-gl.ps-gl--hide {
+    opacity: 0;
+    transform: translate3d(0, 9%, 0) scale(.9);
+    transition: none;
+  }
   /* Foot stacks: figure, then the lede, anchored to the bottom so short phones never collide. */
   .ps-foot {
     left: max(16px, calc(22 * var(--u)));
@@ -490,7 +507,7 @@
 
   /* ── Pinned story: one 100svh frame stays put while three steps play in it (Butterly §10 scroll story) ── */
   .ps-story {
-    --step: 118svh;
+    --step: 100svh;
     display: block;
     position: relative;
     height: calc(2 * var(--step) + 100svh);
@@ -504,6 +521,7 @@
     width: 1px;
     height: 1px;
     pointer-events: none;
+    scroll-snap-align: start;
   }
   .ps-pin {
     display: block;
@@ -604,31 +622,20 @@
   .ps-pin .ps-cats a { height: 46px; font-size: 15px; padding: 0 7px 0 16px; gap: 9px; }
   .ps-pin .ps-cats a span { height: 30px; min-width: 30px; font-size: 13px; }
 
-  /* Principles: a swipeable row of three full-size cards (same edge-to-edge rail as the categories). */
+  /* Principles: a short stacked list at full body size (lead word bold, one or two lines each). */
   .ps-pin .ps-points {
-    display: flex;
-    gap: 10px;
-    margin: 0 calc(-1 * max(18px, calc(22 * var(--u)))) clamp(14px, 4.4vw, 20px);
-    padding: 2px max(18px, calc(22 * var(--u)));
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: max(18px, calc(22 * var(--u)));
-    scrollbar-width: none;
+    display: grid;
+    gap: 8px;
+    margin: 0 0 clamp(14px, 4.4vw, 20px);
     font-size: 16px;
     line-height: 1.35;
-    color: rgba(255, 255, 255, .92);
+    color: rgba(255, 255, 255, .94);
   }
-  .ps-pin .ps-points::-webkit-scrollbar { display: none; }
-  .ps-pin .ps-points li {
-    flex: none;
-    width: min(76vw, 300px);
-    padding: 14px 16px 15px;
-    border-radius: 18px;
-    background: var(--ist-ink);
-    scroll-snap-align: start;
-  }
-  .ps-pin .ps-points strong { display: block; margin-bottom: 4px; font-size: 18px; line-height: 1.15; color: #fff; }
+  .ps-pin .ps-points strong { font-size: 17px; color: #fff; }
+  /* Short phones: a step with too little room under its copy puts its list and button in a right-hand column,
+     and the phone stands in the left column beside them (phone-story.tsx adds .is-side). */
+  .ps-pin .is-side .ps-points, .ps-pin .is-side .ps-btn { margin-left: 40%; }
+  .ps-pin .is-side .ps-btn { padding: 0 18px; }
   .ps-pin .ps-btn { height: 48px; padding: 0 20px; font-size: 17px; white-space: nowrap; }
   .ps-pin .ps-stores { gap: 10px; }
   .ps-pin .ps-stores .ps-btn { flex: 1 1 0; justify-content: center; max-width: 220px; }
@@ -639,8 +646,8 @@
     position: absolute;
     z-index: 6;
     left: 0;
-    top: calc(var(--sy, .74) * 100lvh);
-    height: calc(var(--sh, .3) / .86 * 100lvh);
+    top: calc(var(--sy, .74) * 100svh);
+    height: calc(var(--sh, .3) / .86 * 100svh);
     width: auto;
     max-width: none;
     translate: calc(66vw - 50%) -50%;
@@ -659,74 +666,10 @@
   .ps-pin > .ps-sec { padding-top: 72px; }
   .ps-pin .ps-copy h2 { font-size: clamp(30px, 10vw, 40px); }
   .ps-pin .ps-copy p { font-size: 15px; line-height: 1.4; }
-  .ps-pin .ps-points li { padding: 12px 14px; font-size: 15px; }
-  .ps-pin .ps-points strong { font-size: 17px; }
+  .ps-pin .ps-points { gap: 4px; font-size: 15px; line-height: 1.3; }
+  .ps-pin .ps-points strong { font-size: 16px; }
 }
 
-
-/* ── Phones and tall tablets (Butterly §10) ── */
-@media (max-width: 819px) and (max-aspect-ratio: 4/3), (max-aspect-ratio: 4/5) {
-  .ps-hero { min-height: 540px; }
-  .ps-nav { top: max(10px, calc(18 * var(--u))); height: 44px; padding: 0 max(14px, calc(18 * var(--u))); }
-  .ps-logo { font-size: max(26px, calc(30 * var(--u))); }
-  .ps-nav__mid { display: none; }
-  .ps-pill { height: 44px; padding: 0 16px; font-size: 15px; }
-  .ps-pill--caps { font-size: 14px; }
-  .ps-round { width: 44px; height: 44px; }
-  /* Stands on the foot block; shrinks on short phones so it never reaches the nav. */
-  .ps-vert {
-    left: max(10px, calc(14 * var(--u)));
-    bottom: calc(var(--foot-h, 190px) + max(16px, calc(26 * var(--u))) + 18px);
-    font-size: min(calc(56 * var(--u)), calc((100svh - var(--foot-h, 190px) - 130px) / 7.4));
-  }
-  .ps-float { min-width: 44px; }
-  .ps-float--a { left: 30%; top: 12%; width: calc(66 * var(--u)); }
-  .ps-float--b { left: 80%; top: 14%; width: calc(60 * var(--u)); }
-  .ps-float--c { left: 82%; top: 46%; width: calc(54 * var(--u)); }
-  .ps-float--d { left: 33%; top: 52%; width: calc(60 * var(--u)); }
-  .ps-spin--0 { --x: .6; --y: .4; --h: .44; }
-  .ps-spin--1, .ps-spin--2, .ps-spin--3 { --y: var(--sy, .84); --h: var(--sh, .24); }
-  .ps-spin--1, .ps-spin--3 { --x: .7; }
-  .ps-spin--2 { --x: .3; }
-  .ps-poster { left: 60%; top: calc(.4 * 100vh); top: calc(.4 * 100lvh); height: calc(.512 * 100vh); height: calc(.512 * 100lvh); }
-  /* Foot stacks: figure, then the lede, anchored to the bottom so short phones never collide. */
-  .ps-foot {
-    left: max(16px, calc(22 * var(--u)));
-    right: max(16px, calc(22 * var(--u)));
-    bottom: max(16px, calc(26 * var(--u)));
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    gap: max(10px, calc(16 * var(--u)));
-  }
-  .ps-stat { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-  .ps-price { font-size: max(40px, calc(54 * var(--u))); }
-  .ps-facts { justify-content: flex-start; }
-  .ps-facts span { height: 30px; font-size: 14px; padding: 0 12px; }
-  .ps-lede { width: auto; max-width: 34em; font-size: 16px; line-height: 1.45; }
-  .ps-ribbon { top: calc(-8 * var(--u)); height: calc(80 * var(--u)); }
-  .ps-ribbon path { stroke-width: 120; }
-  .ps-ribbon text { font-size: 84px; }
-  .ps-wave { bottom: calc(-50 * var(--u)); height: calc(100 * var(--u)); }
-  /* Copy on top, the phone parks in the space left below it (poses computed from this layout in phone-story.tsx) */
-  .ps-s2, .ps-s3, .ps-s4 {
-    align-items: flex-start;
-    padding: calc(104 * var(--u)) 0 calc(var(--phone-room, 30vh));
-  }
-  .ps-s3 { padding-top: calc(88 * var(--u)); }
-  .ps-copy, .ps-copy--left, .ps-copy--right {
-    margin: 0 max(16px, calc(22 * var(--u)));
-    width: auto;
-    max-width: 36em;
-  }
-  .ps-copy h2 { font-size: max(32px, calc(44 * var(--u))); margin-bottom: calc(14 * var(--u)); }
-  .ps-copy p { font-size: 16px; max-width: none; margin-bottom: calc(16 * var(--u)); }
-  .ps-cats a { font-size: 15px; padding-left: 14px; }
-  .ps-cats a span { height: 26px; min-width: 26px; font-size: 13px; }
-  .ps-cats { max-width: none; gap: 6px; }
-  .ps-points { font-size: 16px; margin-bottom: calc(16 * var(--u)); }
-  .ps-btn { height: 48px; font-size: 17px; }
-  .ps-caption { display: none; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .ps-hero, .ps-hero .ps-ui, .ps-float, .ps-copy > * {
@@ -737,7 +680,7 @@
     translate: none !important;
   }
   .ps-poster { transition: none; }
-  .js .ps-pin .ps-copy > *, .ps-pin::before, .ps-pin .ps-ribbon, .ps-pin .ps-wave, .ps-pin-poster { transition: none !important; }
+  .js .ps-pin .ps-copy > *, .ps-pin::before, .ps-pin .ps-ribbon, .ps-pin .ps-wave, .ps-pin-poster, .ps-pin .ps-gl { transition: none !important; }
   .js .ps-pin .ps-copy > * { translate: none !important; filter: none !important; }
   .ps-float { transform: var(--t); }
 }
@@ -746,3 +689,6 @@
 @media (prefers-reduced-motion: reduce) and (max-width: 819px) and (max-aspect-ratio: 4/3), (prefers-reduced-motion: reduce) and (max-aspect-ratio: 4/5) {
   .js .ps-pin > .ps-sec:not(.is-active) .ps-copy > * { opacity: 0 !important; }
 }
+
+/* Phones (touch): each swipe settles on a story step (snap points are the .ps-step markers). */
+html.ps-snap { scroll-snap-type: y proximity; }

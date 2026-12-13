@@ -34,44 +34,80 @@ const SMALL_POSES: Pose[] = [pose(0.6, 0.4, 0.44), pose(0.66, 0.78, 0.3), pose(0
 const SMALL_MQ = "(max-width: 819px) and (max-aspect-ratio: 4/3), (max-aspect-ratio: 4/5)";
 
 /**
- * Phones: sections 2-4 share one pinned frame (.ps-pin). Each step's copy sits at the top of the frame and the
- * phone parks in the room left under it, so the phone never covers text, whatever the copy wraps to.
- * Poses are viewport (canvas, 100lvh) fractions; the frame is 100svh. Also places the grab areas.
+ * Phones: sections 2-4 share one pinned frame (.ps-pin) and the canvas sits inside it, so poses are fractions
+ * of the frame (100svh). Each step's copy sits at the top; the phone gets the room left under the tallest copy,
+ * sized so the whole tilted phone fits there: it never covers text and is never cut off by the frame edge.
+ * Also places the grab areas.
  */
-function fitSmallPoses(root: HTMLElement, lvh: number): Pose[] {
+function fitSmallPoses(root: HTMLElement): Pose[] {
   const poses = SMALL_POSES.map((p) => ({ ...p }));
   const pin = root.querySelector<HTMLElement>(".ps-pin");
   if (!pin) return poses;
-  const frameH = pin.clientHeight || lvh;
+  const H = pin.clientHeight || window.innerHeight;
   const W = root.clientWidth || window.innerWidth;
   const secs = Array.from(pin.querySelectorAll<HTMLElement>(":scope > .ps-sec"));
-  // One size and height for every step, under the tallest copy: the phone only swings from side to side,
-  // so it can never pass over any step's text mid-transition.
-  let bottom = 0;
-  for (const sec of secs) {
+  // Each step's phone fills the room under that step's copy. While it swings between two steps, the size
+  // changes only on the side of the swap where the smaller phone belongs (see smallFrame), so it never meets text.
+  // The tilted phone's silhouette is ~1.08x its body height and ~0.6x as wide as the body is tall.
+  const gapTop = 22;
+  const gapBottom = Math.max(14, 0.025 * H);
+  const copyBottom = (copy: HTMLElement | null, upTo?: Element | null) => {
+    if (!copy) return 0.4 * H;
+    // Measured from layout boxes, so the reveal offset (translate) the copy may have right now does not count.
+    const last = (upTo ?? copy.lastElementChild) as HTMLElement | null;
+    return copy.offsetTop + (last ? last.offsetTop + last.offsetHeight : copy.offsetHeight);
+  };
+  secs.forEach((sec) => sec.classList.remove("is-side"));
+  const bottoms = secs.map((sec) => copyBottom(sec.querySelector<HTMLElement>(".ps-copy")));
+  const fit = (bottom: number) => {
+    const room = Math.max(0, H - bottom - gapTop - gapBottom);
+    const bodyPx = Math.min(room / 1.08, 0.5 * H, (0.56 * W) / 0.6);
+    return { h: bodyPx / H, y: (bottom + gapTop + room / 2) / H };
+  };
+  const results = secs.map((sec, j) => {
+    let f = { x: poses[j + 1]?.x ?? 0.5, ...fit(bottoms[j]) };
+    // A step whose copy leaves too little room underneath (the principles list on short phones): its list and
+    // button move into a right-hand column and the phone stands in the left column beside them.
+    const list = sec.querySelector<HTMLElement>(".ps-points");
     const copy = sec.querySelector<HTMLElement>(".ps-copy");
-    if (copy) bottom = Math.max(bottom, copy.getBoundingClientRect().bottom - sec.getBoundingClientRect().top);
-  }
-  // The phone is the hero of the lower half: it fills the room under the copy and may peek past the bottom
-  // edge (up to ~20% of its height) like a product shot, but its top always stays below the text.
-  // Its tilted silhouette is ~1.06x the body height; it is about 0.55 as wide as tall.
-  const gap = 14;
-  const room = Math.max(0, frameH - bottom - gap);
-  const h = Math.min(0.48, (0.62 * W) / (0.55 * lvh), Math.max(0.36, room / (0.84 * 1.06 * lvh)));
-  const y = (bottom + gap) / lvh + 0.53 * h;
-  pin.style.setProperty("--sy", y.toFixed(3));
-  pin.style.setProperty("--sh", h.toFixed(3));
-  secs.forEach((sec, j) => {
+    if (f.h < 0.3 && list && copy) {
+      sec.classList.add("is-side");
+      const colLeft = copy.offsetLeft + list.offsetLeft;
+      const top =
+        Math.max(copyBottom(copy, list.previousElementSibling), ...bottoms.filter((_, k) => k !== j)) + gapTop;
+      const colW = colLeft - copy.offsetLeft - 12;
+      const bodyPx = Math.min((H - top - gapBottom) / 1.08, colW / 0.6, 0.5 * H);
+      if (bodyPx / H > f.h) {
+        f = { x: (copy.offsetLeft + colW / 2) / W, h: bodyPx / H, y: (top + (1.08 * bodyPx) / 2) / H };
+      } else sec.classList.remove("is-side");
+    }
+    return f;
+  });
+  // The static poster (no WebGL) keeps one pose for all steps: the smallest one.
+  let posterY = 0.75;
+  let posterH = 1;
+  results.forEach((f, j) => {
     const p = poses[j + 1];
     if (!p) return;
-    p.h = h;
-    p.y = y;
-    const spin = sec.querySelector<HTMLElement>(".ps-spin");
-    spin?.style.setProperty("--sy", y.toFixed(3));
-    spin?.style.setProperty("--sh", h.toFixed(3));
+    p.x = f.x;
+    p.h = f.h;
+    p.y = f.y;
+    if (f.h < posterH) {
+      posterH = f.h;
+      posterY = f.y;
+    }
+    const spin = secs[j].querySelector<HTMLElement>(".ps-spin");
+    spin?.style.setProperty("--x", f.x.toFixed(3));
+    spin?.style.setProperty("--sy", f.y.toFixed(3));
+    spin?.style.setProperty("--sh", f.h.toFixed(3));
   });
+  pin.style.setProperty("--sy", posterY.toFixed(3));
+  pin.style.setProperty("--sh", posterH.toFixed(3));
   return poses;
 }
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /**
  * Poster: a render of the 3D phone at its hero pose and rest angle (public/models/phone-hero.webp, 47 KB).
@@ -128,7 +164,6 @@ export function PhoneStory({
   playUrl,
   iosUrl,
 }: Props) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<import("./phone-stage").PhoneStage | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -143,9 +178,14 @@ export function PhoneStory({
 
   // One rAF loop for Lenis, the ribbon and the phone; three.js loads after first paint.
   useEffect(() => {
-    const canvas = canvasRef.current;
     const root = rootRef.current;
-    if (!canvas || !root) return;
+    if (!root) return;
+    // The canvas is made here, not rendered by React, so it can move: on desktop it is fixed over the page;
+    // on phones it sits inside the hero, then inside the pinned story frame, and scrolls natively with each,
+    // so the phone can never lag the scroll or slide over the next section.
+    const canvas = document.createElement("canvas");
+    canvas.className = "ps-gl";
+    canvas.setAttribute("aria-hidden", "true");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let lenis: Lenis | null = null;
     // Touch-only devices scroll natively (Lenis does not smooth touch anyway); skipping it also avoids its
@@ -169,6 +209,9 @@ export function PhoneStory({
         ribbonLen = 0;
       }
     };
+    let stage: import("./phone-stage").PhoneStage | null = null;
+    // Desktop: the phone glides between these sections (PhoneStage.target()); phones use smallFrame() instead.
+    const anchors = Array.from(root.querySelectorAll<HTMLElement>("[data-pose]"));
     // ── Phones: pinned story. Sections 2-4 share one sticky frame; scroll picks the active step. ──
     const small = window.matchMedia(SMALL_MQ);
     let isSmall = small.matches;
@@ -177,20 +220,18 @@ export function PhoneStory({
     const pin = root.querySelector<HTMLElement>(".ps-pin");
     const pinSecs = pin ? Array.from(pin.querySelectorAll<HTMLElement>(":scope > .ps-sec")) : [];
     const steps = Array.from(root.querySelectorAll<HTMLElement>(".ps-step"));
-    const heroFade = hero ? Array.from(hero.querySelectorAll<HTMLElement>(".ps-vert, .ps-foot, .ps-float")) : [];
     let storyTop = 0;
     let stepPx = 1;
-    let heroH = 1;
     let activeStep = -2;
-    let heroOp = -1;
+    let smallPoses: Pose[] = SMALL_POSES;
+    // Snap each swipe to a step (touch only; Lenis drives wheel scrolling and would fight CSS snapping).
+    const snapStory = () => document.documentElement.classList.toggle("ps-snap", isSmall && touchOnly && !reduced);
+    snapStory();
     const measureStory = () => {
       if (!story || steps.length < 2) return;
       storyTop = story.getBoundingClientRect().top + window.scrollY;
       stepPx = Math.max(1, steps[1].offsetTop - steps[0].offsetTop);
-      heroH = Math.max(1, hero?.offsetHeight ?? 1);
     };
-    const anchorsFor = () =>
-      isSmall && steps.length ? [hero!, ...steps] : Array.from(root.querySelectorAll<HTMLElement>("[data-pose]"));
     const setStep = (n: number) => {
       if (n === activeStep || !pin) return;
       activeStep = n;
@@ -200,32 +241,80 @@ export function PhoneStory({
       });
       pin.dataset.step = String(n);
     };
-    const clearSmall = () => {
-      setStep(-1);
-      heroFade.forEach((el) => (el.style.opacity = ""));
-      heroOp = -1;
-    };
-    /* Same timing as PhoneStage.target(): the phone glides between poses over 4-72% of each step and
-       is half way at 38%, which is where the copy swaps. Step 0 shows once the frame has (nearly) pinned. */
+    /* The copy swaps half way between two steps, where the phone is half way through its swing.
+       Step 0 shows as the frame comes up into view (its copy rises in while the frame settles). */
     const storyFrame = (y: number) => {
       const vh = window.innerHeight;
-      const n = y < storyTop - 0.12 * vh ? -1 : Math.min(pinSecs.length - 1, Math.floor((y - storyTop) / stepPx + 0.62));
+      const n =
+        y < storyTop - 0.45 * vh ? -1 : Math.max(0, Math.min(pinSecs.length - 1, Math.floor((y - storyTop) / stepPx + 0.5)));
       setStep(n);
-      // Hero copy fades as the hero leaves, so the phone gliding down never crosses live text.
-      const op = reduced ? 1 : 1 - Math.min(1, Math.max(0, (y / heroH - 0.06) / 0.34));
-      const r = Math.round(op * 50) / 50;
-      if (r !== heroOp) {
-        heroOp = r;
-        heroFade.forEach((el) => (el.style.opacity = r >= 1 ? "" : String(r)));
+    };
+    /* Phones: where the phone is. Over the hero it stays put in the hero (and scrolls away with it); once the
+       hero phone is gone it moves into the frame, pops in with step 0, then swings with the scroll. */
+    let host: HTMLElement = root;
+    let glHidden = false;
+    const setHost = (el: HTMLElement) => {
+      if (host === el && canvas.parentElement === el) return;
+      host = el;
+      el.insertBefore(canvas, el.firstChild);
+      canvas.classList.toggle("ps-gl--in", el !== root);
+      stage?.resize();
+      stage?.jump();
+      if (el === pin) {
+        // Hidden at once (no transition), then it pops in once step 0 is active.
+        glHidden = true;
+        canvas.classList.add("ps-gl--hide");
+      } else if (glHidden) {
+        glHidden = false;
+        canvas.classList.remove("ps-gl--hide");
       }
     };
+    const smallFrame = (y: number): { pose: Pose; idx: number } => {
+      const p0 = smallPoses[0];
+      const heroOut = (p0.y + 0.56 * p0.h) * (hero?.clientHeight || window.innerHeight);
+      if (!pin || !hero || y < heroOut) {
+        if (hero) setHost(hero);
+        return { pose: p0, idx: 0 };
+      }
+      setHost(pin);
+      if (glHidden && activeStep >= 0) {
+        glHidden = false;
+        canvas.classList.remove("ps-gl--hide");
+      }
+      const last = Math.max(0, pinSecs.length - 1);
+      const t = Math.min(last, Math.max(0, (y - storyTop) / stepPx));
+      const i = Math.min(Math.max(0, last - 1), Math.floor(t));
+      const u = t - i;
+      const k = easeInOutCubic(clamp01((u - 0.15) / 0.7));
+      const a = smallPoses[i + 1] ?? p0;
+      const b = smallPoses[Math.min(i + 2, smallPoses.length - 1)] ?? a;
+      // Size and height change only while the step with the taller copy (lower phone) is showing:
+      // before the swap when heading into it, after the swap when leaving it.
+      const kv = b.h < a.h ? easeInOutCubic(clamp01((u - 0.1) / 0.38)) : easeInOutCubic(clamp01((u - 0.52) / 0.38));
+      // Into or out of a side-column step the swing also has to be done by the swap.
+      const side = pinSecs[i]?.classList.contains("is-side") || pinSecs[i + 1]?.classList.contains("is-side");
+      const pose: Pose = {
+        x: a.x + (b.x - a.x) * (side ? kv : k),
+        y: a.y + (b.y - a.y) * kv,
+        h: a.h + (b.h - a.h) * kv,
+        roll: a.roll,
+        pitch: a.pitch,
+      };
+      return { pose, idx: Math.min(smallPoses.length - 1, i + 1 + (u >= 0.5 ? 1 : 0)) };
+    };
+    const refitSmall = () => {
+      if (isSmall) smallPoses = fitSmallPoses(root);
+    };
+    if (isSmall && hero) setHost(hero);
+    else root.insertBefore(canvas, root.firstChild);
+    refitSmall();
     measureStory();
     document.fonts?.ready.then(() => {
       measureRibbon();
       measureStory();
+      refitSmall();
     });
 
-    let stage: import("./phone-stage").PhoneStage | null = null;
     let cancelled = false;
     let raf = 0;
     const loop = (now: number) => {
@@ -238,8 +327,12 @@ export function PhoneStory({
         ribbonRef.current.setAttribute("startOffset", String(ribbonOff));
       }
       const y = window.scrollY;
-      if (isSmall && storyOn) storyFrame(y);
-      if (stage && storyOn) stage.frame(now, y);
+      if (!storyOn) return;
+      if (isSmall) {
+        storyFrame(y);
+        const f = smallFrame(y);
+        stage?.frame(now, y, f);
+      } else if (stage) stage.frame(now, y);
     };
     raf = requestAnimationFrame(loop);
 
@@ -297,7 +390,8 @@ export function PhoneStory({
       }
       stageRef.current = stage;
       const arts = [art(heroApps[0]), ...sectionApps.slice(0, 3).map((a) => art(a, 1))];
-      stage.setAnchors(anchorsFor(), POSES, fitSmallPoses(root, canvas.clientHeight || window.innerHeight), arts);
+      refitSmall();
+      stage.setAnchors(anchors, POSES, smallPoses, arts);
       await stage.ready();
       if (cancelled || !stage) return;
       stage.visible = storyOn && !document.hidden;
@@ -312,16 +406,27 @@ export function PhoneStory({
       refit = requestAnimationFrame(() => {
         const was = isSmall;
         isSmall = small.matches;
-        if (was && !isSmall) clearSmall();
+        if (was && !isSmall) {
+          setStep(-1);
+          setHost(root);
+          pinSecs.forEach((sec) => {
+            sec.classList.remove("is-side");
+            const spin = sec.querySelector<HTMLElement>(".ps-spin");
+            ["--x", "--sy", "--sh"].forEach((v) => spin?.style.removeProperty(v));
+          });
+        }
+        snapStory();
         measureStory();
-        const poses = isSmall ? fitSmallPoses(root, canvas.clientHeight || window.innerHeight) : SMALL_POSES;
-        stage?.setAnchors(anchorsFor(), POSES, poses, stage.currentArts());
+        refitSmall();
+        stage?.resize();
+        stage?.setAnchors(anchors, POSES, smallPoses, stage.currentArts());
       });
     };
     window.addEventListener("resize", onResize);
     document.fonts?.ready.then(onResize);
     const ro = new ResizeObserver(() => {
       measureStory();
+      refitSmall();
       stage?.measure();
     });
     ro.observe(document.body);
@@ -330,7 +435,7 @@ export function PhoneStory({
       if (!isSmall) return;
       const i = pinSecs.findIndex((s) => s.contains(e.target as Node));
       if (i < 0 || i === activeStep) return;
-      const y = storyTop + stepPx * (i + 0.6);
+      const y = storyTop + stepPx * i;
       if (lenis) lenis.scrollTo(y, { immediate: true });
       else window.scrollTo(0, y);
     };
@@ -355,6 +460,8 @@ export function PhoneStory({
       stage?.dispose();
       lenis?.destroy();
       lenisRef.current = null;
+      canvas.remove();
+      document.documentElement.classList.remove("ps-snap");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -445,7 +552,6 @@ export function PhoneStory({
 
   return (
     <div ref={rootRef} className={`ps-root ps-mode-${mode}`}>
-      <canvas ref={canvasRef} className="ps-gl" aria-hidden="true" />
 
       {/* ───────── Hero ───────── */}
       <section className="ps-sec ps-hero" data-pose aria-labelledby="hero-heading">
@@ -536,6 +642,7 @@ export function PhoneStory({
         <i className="ps-step" style={{ "--i": 0 } as React.CSSProperties} aria-hidden="true" />
         <i className="ps-step" style={{ "--i": 1 } as React.CSSProperties} aria-hidden="true" />
         <i className="ps-step" style={{ "--i": 2 } as React.CSSProperties} aria-hidden="true" />
+        <i className="ps-step ps-step--end" style={{ "--i": 3 } as React.CSSProperties} aria-hidden="true" />
         <div className="ps-pin">
           {/* Static mode only (weak devices, no WebGL): the poster stands in for the 3D phone and swaps sides. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}

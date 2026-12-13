@@ -387,8 +387,17 @@ export class PhoneStage {
     }
   }
 
-  /** One frame; called from the page's single rAF loop. */
-  frame(now: number, scrollY: number) {
+  /** Snap straight to the next target pose (no glide), e.g. after the canvas moved to another section. */
+  jump() {
+    this.pose = null;
+    this.dirty = true;
+  }
+
+  /**
+   * One frame; called from the page's single rAF loop. Phones pass `override`: the page works out the pose
+   * itself (the canvas then sits inside the section it shows, so it scrolls natively with it).
+   */
+  frame(now: number, scrollY: number, override?: { pose: Pose; idx: number }) {
     if (this.disposed) return;
     if (!this.last) this.last = now;
     const dtMs = now - this.last;
@@ -396,7 +405,7 @@ export class PhoneStage {
     this.last = now;
     if (!this.visible || !this.poses.length) return;
 
-    const { pose: tgt, idx, exit } = this.target(scrollY);
+    const { pose: tgt, idx, exit } = override ? { ...override, exit: 0 } : this.target(scrollY);
     if (exit > 1.4) {
       this.canvas.style.visibility = "hidden";
       return;
