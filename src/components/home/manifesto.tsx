@@ -235,16 +235,49 @@ export function Manifesto({
     };
 
     const start = () => {
-      if (!raf && near && !rm.matches) raf = requestAnimationFrame(tick);
+      if (!raf && near && !rm.matches && !mob.matches) raf = requestAnimationFrame(tick);
+    };
+
+    // Phones: the line wraps (see manifesto.css), so nothing moves sideways; each item rises in as it scrolls
+    // into view, row by row, with its characters staggered as on desktop.
+    let flowIo: IntersectionObserver | null = null;
+    const stopFlow = () => {
+      flowIo?.disconnect();
+      flowIo = null;
+    };
+    const startFlow = () => {
+      stopFlow();
+      const els = Array.from(track.querySelectorAll<HTMLElement>(":scope > [data-mf-item]"));
+      flowIo = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add("is-in");
+            flowIo?.unobserve(e.target);
+          }
+        },
+        { rootMargin: "0px 0px -14% 0px" },
+      );
+      els.forEach((el) => {
+        if (!el.classList.contains("is-in")) flowIo!.observe(el);
+      });
     };
 
     const applyMode = () => {
       if (rm.matches) {
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
+        stopFlow();
         sec.classList.remove("is-armed");
         track.style.transform = "";
+      } else if (mob.matches) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        track.style.transform = "";
+        sec.classList.add("is-armed");
+        startFlow();
       } else {
+        stopFlow();
         sec.classList.add("is-armed");
         measure();
         start();
@@ -272,6 +305,7 @@ export function Manifesto({
     ro.observe(track);
     window.addEventListener("resize", onResize);
     rm.addEventListener("change", applyMode);
+    mob.addEventListener("change", applyMode);
     document.fonts?.ready.then(() => measure());
 
     return () => {
@@ -280,6 +314,8 @@ export function Manifesto({
       ro.disconnect();
       window.removeEventListener("resize", onResize);
       rm.removeEventListener("change", applyMode);
+      mob.removeEventListener("change", applyMode);
+      stopFlow();
     };
   }, []);
 

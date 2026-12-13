@@ -80,6 +80,13 @@ The owner's phone feedback (overlaps, odd story transitions, 3D phone not fittin
 - Removed a stale duplicate phone media block that overrode the pinned layout and misplaced the grab areas.
 - Checked at 320×568, 360×780, 375×667, 390×844, 430×932 and 768×1024.
 
+## Review pass (Dec 13, 2026)
+
+- **Shelf on phones:** tiles no longer fly across the headline, text or pills. On phones each tile pops in at its own spot on the conveyor during the intro, a tile leaving the shelf (filter change) shrinks away in place, and a tile joining appears at its spot (`app-orbit.tsx`). Desktop is unchanged.
+- **Manifesto on phones:** the sideways crawl (about six screens of one line on black) is replaced, below 820px, by a large wrapped paragraph whose words, stickers and icons rise in as they scroll into view (`manifesto.tsx`, `manifesto.css`). Desktop keeps the crawl.
+- **App pages:** the "More <category>" links are text pills with an arrow, no other apps' icons; "See all" no longer wraps on phones.
+- Checked with a production build at 390×844, 375×667, 320×568, 430×932, 768×1024 and 1440×900.
+
 ## Open items, in priority order
 
 1. ~~**Phone version is still bad (owner's latest feedback).**~~ Done, see "Phone homepage" above. "Things overlap, the transitions between screens in the scroll story feel weird, and the 3D phone mockup doesn't fit a phone screen. Fix all of that without changing the design style we've set for the site."

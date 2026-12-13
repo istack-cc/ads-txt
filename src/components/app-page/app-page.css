@@ -436,7 +436,7 @@
 .ap-faq details[open] .ap-faq-icon { transform: rotate(45deg); background: var(--ist-stage); }
 .ap-faq details > .ap-body { padding: 0 26px 24px; max-width: 42em; }
 
-/* Related apps: icon pills */
+/* Related apps: text pills (no other apps' icons on an app page) */
 .ap-section--related { padding-bottom: var(--ap-gap); }
 .ap-related-head {
   display: flex;
@@ -458,7 +458,7 @@
   align-items: center;
   gap: 10px;
   min-height: 56px;
-  padding: 6px 22px 6px 6px;
+  padding: 6px 20px 6px 24px;
   border-radius: 999px;
   background: var(--ist-ink);
   color: #fff;
@@ -466,7 +466,7 @@
   font: 700 17px/1.2 var(--ist-display);
   transition: transform 0.5s var(--ist-out), background-color 0.3s, color 0.3s;
 }
-.ap-related-item img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #fff; }
+.ap-related-item svg { width: 17px; height: 17px; flex: none; opacity: .7; }
 .ap-related-item:hover { transform: scale(1.04); background: var(--ist-stage); }
 
 /* Closing band */
@@ -653,8 +653,7 @@
   .ap-store-main { font-size: 19px; }
   .ap-faq summary { padding: 16px 14px 16px 20px; }
   .ap-faq details > .ap-body { padding: 0 20px 20px; }
-  .ap-related-item { font-size: 16px; min-height: 50px; padding-right: 18px; }
-  .ap-related-item img { width: 38px; height: 38px; }
+  .ap-related-item { font-size: 16px; min-height: 50px; padding: 5px 16px 5px 20px; }
   .ar-stage { height: 300px; }
 }
 @media (max-width: 360px) {
@@ -846,8 +845,8 @@
 
   .ap-related-head { flex-wrap: nowrap; }
   .ap-related { margin-top: 22px; gap: 8px; }
-  .ap-related-item { min-height: 52px; padding: 5px 18px 5px 5px; font-size: 15px; }
-  .ap-related-item img { width: 42px; height: 42px; }
+  .ap-related-item { min-height: 50px; padding: 5px 16px 5px 20px; font-size: 16px; }
+  .ap-related-head .ap-chip { white-space: nowrap; flex: none; }
 
   /* Closing band */
   .ap-cta { --ap-wave-h: clamp(56px, 16vw, 96px); padding: calc(var(--ap-wave-h) + 44px) 0 clamp(72px, 18vw, 110px); }

@@ -648,10 +648,39 @@ export function AppOrbit({
         t.x = x; t.y = y; t.z = z; t.s = sc; t.o = 1; t.rz = rz;
         t.rx = reduced ? 0 : pmy * -16;
         t.ry = reduced ? 0 : pmx * 22;
+        if (s.phone && b.p.o < 0.02 && !b.drag) {
+          // Phones: a tile joining the shelf (filter change) appears at its spot instead of crossing the copy.
+          b.p.x = x; b.p.y = y; b.v.x = 0; b.v.y = 0;
+          if (b.p.s > 0.3) b.p.s = 0.15;
+        }
+      } else if (slot >= 0 && s.phone) {
+        // Phones: wait at the tile's own spot on the conveyor and pop in there, so no tile ever flies
+        // across the headline, the text or the chips on its way out.
+        let u = s.phase / (Math.PI * 2) + slot / Math.max(1, s.nOrbit);
+        u -= Math.floor(u);
+        const L = u * total;
+        let lo = 0, hi = RING_N;
+        while (lo < hi - 1) {
+          const mid = (lo + hi) >> 1;
+          if (s.ringL[mid] < L) lo = mid; else hi = mid;
+        }
+        const f = (L - s.ringL[lo]) / (s.ringL[hi] - s.ringL[lo] || 1);
+        t.x = s.ringX[lo] + (s.ringX[hi] - s.ringX[lo]) * f;
+        t.y = s.ringY[lo] + (s.ringY[hi] - s.ringY[lo]) * f;
+        t.z = -40; t.s = 0.15; t.o = 0;
+        t.rz = 0; t.rx = 0; t.ry = 0;
+        if (!b.released && b.p.o < 0.01) {
+          // jump there while invisible instead of gliding from wherever it was
+          b.p.x = t.x; b.p.y = t.y; b.v.x = 0; b.v.y = 0;
+        }
       } else if (slot >= 0) {
         // waiting for the intro burst: tucked behind the heading
         t.x = cx; t.y = cy - 0.04 * H; t.z = -40; t.s = 0.15; t.o = 0;
         t.rz = 0; t.rx = 0; t.ry = 0;
+      } else if (s.phone) {
+        // Phones: a tile leaving the shelf shrinks away where it is, so it never falls across the copy.
+        t.x = b.p.x; t.y = b.p.y; t.z = 0; t.s = 0.15; t.o = 0;
+        t.rz = b.tilt; t.rx = 0; t.ry = 0;
       } else {
         t.x = b.p.x; t.y = H + T * 1.2; t.z = 0; t.s = 0.8; t.o = 0;
         t.rz = b.tilt * 3; t.rx = 30; t.ry = 0;

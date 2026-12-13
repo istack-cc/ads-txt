@@ -7,14 +7,6 @@
   background: var(--ist-dark);
   color: white;
 }
-@media (max-width: 819px), (max-aspect-ratio: 4/5) {
-  /* Phones: bigger type, and a height that follows the track (about 100em of line + a 30vw spacer), so one
-     swipe moves the line about as far as the finger: 1.09 px of scroll per px of travel, plus the pinned screen. */
-  .mf {
-    --mfs: min(14vw, 7.6svh);
-    height: calc(var(--mfs) * 109 - 57vw + 100svh);
-  }
-}
 
 .mf-stage {
   position: sticky;
@@ -181,4 +173,28 @@
   .mf-intro { flex-basis: 100%; margin: 1.2em 0 .9em; }
   .mf-spacer { display: none; }
   .mf-c, .mf-pop { transition: none; }
+}
+
+/* Phones: no sideways crawl (it left six screens of one thin line on black). The line wraps into a big
+   paragraph that reads top to bottom, and each word, sticker and icon rises in as it scrolls into view. */
+@media (max-width: 819px), (max-aspect-ratio: 4/5) {
+  .mf { --mfs: min(11.4vw, 6.4svh); height: auto; padding: 22svh 0 24svh; }
+  .mf-stage { position: static; height: auto; overflow: visible; }
+  .mf-track {
+    position: static;
+    flex-wrap: wrap;
+    width: auto;
+    row-gap: .3em;
+    column-gap: .24em;
+    padding: 0 6vw;
+    white-space: normal;
+    transform: none !important;
+    will-change: auto;
+  }
+  .mf-intro { flex-basis: 100%; margin: 0 0 1.5em; font-size: .84em; }
+  .mf-row { flex-wrap: wrap; row-gap: .1em; }
+  .mf-iw { flex: none; }
+  .mf-intro-l2 { left: 9.2em; }
+  .mf-spacer { display: none; }
+  .mf-c { transition-duration: .6s; }
 }

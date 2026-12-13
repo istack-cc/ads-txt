@@ -630,15 +630,10 @@ export function PremiumAppLandingPage({
               <ul className="ap-related" data-reveal>
                 {relatedApps.slice(0, 6).map((related) => (
                   <li key={related.id}>
+                    {/* Text-only links: the page shows this app's own visuals and no other app's icon. */}
                     <Link href={`/apps/${related.id}/`} className="ap-related-item">
-                      <Image
-                        src={related.iconUrl}
-                        alt={`${related.name} icon`}
-                        width={56}
-                        height={56}
-                        unoptimized
-                      />
                       <span>{related.name}</span>
+                      <ArrowUpRight aria-hidden="true" />
                     </Link>
                   </li>
                 ))}
