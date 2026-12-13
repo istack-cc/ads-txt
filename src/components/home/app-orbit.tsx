@@ -813,13 +813,13 @@ export function AppOrbit({
       { threshold: 0 },
     );
     ioRun.observe(sec);
-    // Far from the viewport the stage's 3D layers would still be committed with every frame elsewhere on the
-    // page; skip rendering them until the shelf comes within half a screen.
+    // Off screen, the stage's 3D layers would still be layerized and committed with every frame elsewhere on
+    // the page (the reel above is animating then); skip rendering them until the shelf is about to show.
     const ioFar = new IntersectionObserver(
       ([e]) => {
         stageRef.current?.classList.toggle("ao-far", !e.isIntersecting);
       },
-      { rootMargin: "50% 0px", threshold: 0 },
+      { rootMargin: "10% 0px", threshold: 0 },
     );
     ioFar.observe(sec);
     const onVis = () => (document.hidden ? stopLoop() : startLoop());

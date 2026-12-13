@@ -157,6 +157,8 @@
   pointer-events: none;
 }
 .ao-grid .ao-cap { opacity: 1; transition-delay: .3s; }
+/* Orbit tiles never show the caption (it is for the no-JS row); inside the 3D tile it would cost a layer each. */
+.ao-live:not(.ao-grid) .ao-stage .ao-cap { display: none; }
 
 /* ---------- copy ---------- */
 .ao-copy {
