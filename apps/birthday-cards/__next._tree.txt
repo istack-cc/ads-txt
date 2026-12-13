@@ -9,4 +9,4 @@
 :HL["/_next/static/chunks/0e4bo240qke7k.css","style"]
 :HL["/app-screenshots/com.istack.birthday_greetings/1.jpg","image"]
 :HL["/app-screenshots/com.istack.birthday_greetings/2.jpg","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"birthday-cards","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"JR0qMYFcv5kv7D3QI_8c0"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"birthday-cards","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"bSSgkEVjlJ6O8HuXTp1QM"}
