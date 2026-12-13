@@ -88,7 +88,30 @@ The owner's phone feedback (overlaps, odd story transitions, 3D phone not fittin
    - The story steps need clean, natural transitions; consider simple scroll-snapped full-screen steps if the pinned crossfade feels odd.
    - The 3D phone must be sized and placed to fit the phone screen.
    - Keep desktop (1024px and up) identical.
-2. **Speed profiling, whole site.** The owner wants it smooth, with no lag or jank, on desktop and phones.
+2. ~~**Speed profiling, whole site.**~~ Done (Dec 2026). The results are below; remaining hot spots are listed at the end of this item.
+   - **Method:** production build, Playwright + CDP, real touch and wheel input (`scrollTo` does not work here because `html` has `scroll-behavior: smooth`), 4x and 6x CPU throttle, 390×844 phone and 1440×900 desktop. The 3D phone is off, because swiftshader renders WebGL on the CPU here. Scripts are not in the repo.
+   - **Homepage, original `revamp-ui` → now** (% frames over 16.7 ms / over 33 ms, long tasks):
+     - phone 4x: 7.8 / 1.3, 1 → 3.8 / 0.3, 0
+     - phone 6x: 18.6 / 4.4, 2 → 7.7 / 1.1, 1
+     - desktop 4x: 7.2 / 2.4, 3 → 3.3 / 0.9, 1
+     - desktop 6x: 25.1 / 6.9, 14 → 6.2 / 2.8, 3
+   - **Fixes:**
+     - Shelf (`app-orbit.*`):
+       - The 3D stage is skipped while off screen. This cut composited layers at the top of the page from about 570 to about 50.
+       - The physics loop runs only while the shelf is on screen.
+       - The grain's blend mode is baked into its colour.
+       - Icon edge-colour sampling runs in idle time.
+       - The hidden orbit captions are dropped.
+     - Phone story (`phone-story.tsx`):
+       - The rAF loop reads scroll before any write, so it no longer forces a layout every frame.
+       - On touch devices the loop stops while the story is off screen.
+       - The body ResizeObserver re-measures once per frame, and only when the height changed.
+       - On phones the canvas scrolls natively with its section, so the phone is not redrawn while the page scrolls.
+   - **App page and inner pages:** within noise, so no changes.
+   - **Remaining hot spots:**
+     - The screenshot reel changes each card's size and clip shape every frame. Parked on screen at 4x it drops no frames, but it is the largest cost while scrolling past it.
+     - Shelf tiles on screen are about 10 layers each.
+     - The app-page ribbon takes about 15% of the main thread at 4x. The owner wants it smooth, with no lag or jank, on desktop and phones.
    - Profile with Playwright and CDP traces: production build, 4–6x CPU throttle, phone emulation.
    - Fix the hot spots and report frame times and long tasks before and after.
    - Known suspects: the shelf orbit on phones (re-measure after its visibility gating), the reel and ribbon running per-frame JS, the blur reveals, and the full-section grain overlay with `mix-blend-mode`.

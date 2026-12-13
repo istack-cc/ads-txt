@@ -318,15 +318,23 @@ export function PhoneStory({
     let cancelled = false;
     let raf = 0;
     const loop = (now: number) => {
+      // Without Lenis (touch devices) there is nothing to do once the story is off screen: the loop stops and
+      // the story's IntersectionObserver restarts it (the ribbon lives inside the story).
+      if (!lenis && !storyOn) {
+        raf = 0;
+        lastNow = 0;
+        return;
+      }
       raf = requestAnimationFrame(loop);
       lenis?.raf(now);
       const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
       lastNow = now;
+      // Read the scroll position before any write this frame, so it never forces a layout.
+      const y = lenis ? lenis.scroll : window.scrollY;
       if (!reduced && ribbonOn && ribbonLen > 0 && ribbonRef.current) {
         ribbonOff = (ribbonOff - 70 * dt) % ribbonLen;
-        ribbonRef.current.setAttribute("startOffset", String(ribbonOff));
+        ribbonRef.current.setAttribute("startOffset", ribbonOff.toFixed(1));
       }
-      const y = window.scrollY;
       if (!storyOn) return;
       if (isSmall) {
         storyFrame(y);
@@ -341,6 +349,7 @@ export function PhoneStory({
       for (const e of entries) {
         if (e.target === root) storyOn = e.isIntersecting;
       }
+      if (storyOn && !raf && !cancelled) raf = requestAnimationFrame(loop);
       if (stage) stage.visible = storyOn && !document.hidden;
       // Paused frames stay on the canvas; once the story has gone, take the phone with it.
       canvas.style.visibility = storyOn ? "" : "hidden";
@@ -424,10 +433,19 @@ export function PhoneStory({
     };
     window.addEventListener("resize", onResize);
     document.fonts?.ready.then(onResize);
-    const ro = new ResizeObserver(() => {
-      measureStory();
-      refitSmall();
-      stage?.measure();
+    // Page height changes (images, the shelf grid opening): re-measure once per frame, and only when it changed.
+    let roRaf = 0;
+    let lastBodyH = -1;
+    const ro = new ResizeObserver((entries) => {
+      const h = entries[0]?.contentRect.height ?? 0;
+      if (h === lastBodyH) return;
+      lastBodyH = h;
+      cancelAnimationFrame(roRaf);
+      roRaf = requestAnimationFrame(() => {
+        measureStory();
+        refitSmall();
+        stage?.measure();
+      });
     });
     ro.observe(document.body);
     // Keyboard on phones: focusing a control in a step that is not showing scrolls to that step.
@@ -450,6 +468,7 @@ export function PhoneStory({
       cancelled = true;
       cancelAnimationFrame(raf);
       cancelAnimationFrame(refit);
+      cancelAnimationFrame(roRaf);
       io.disconnect();
       ribbonIo.disconnect();
       document.removeEventListener("visibilitychange", onVis);
