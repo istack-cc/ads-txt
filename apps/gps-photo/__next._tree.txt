@@ -10,4 +10,4 @@
 :HL["/_next/static/chunks/04qezrxgiewym.css","style"]
 :HL["/app-screenshots/com.istack.gps.photo/1.png","image"]
 :HL["/app-screenshots/com.istack.gps.photo/2.jpg","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"gps-photo","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"mNtvLGCjKQ71jkoLySPXC"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"gps-photo","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"cO0h5AfFeMOqL9I5H_Dzb"}
