@@ -8,4 +8,4 @@
 :HL["/_next/static/chunks/0m5wb8-khh~0c.css","style"]
 :HL["/_next/static/chunks/0e4bo240qke7k.css","style"]
 :HL["/_next/static/chunks/04qezrxgiewym.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"dmv-practice-test","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"cO0h5AfFeMOqL9I5H_Dzb"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"dmv-practice-test","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"1nBLk_rupWBXk0TfKZ8nZ"}
