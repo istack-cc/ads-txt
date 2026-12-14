@@ -2,8 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://istack.cc/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
@@ -14,15 +14,39 @@
   </url>
   <url>
     <loc>https://istack.cc/privacy/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-04-08T00:00:00.000Z</lastmod>
+    <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://istack.cc/terms/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-04-08T00:00:00.000Z</lastmod>
+    <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://istack.cc/how-to/</loc>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://istack.cc/best/</loc>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://istack.cc/compare/</loc>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://istack.cc/glossary/</loc>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://istack.cc/apps/sweet-camera/</loc>
@@ -350,43 +374,43 @@
   </url>
   <url>
     <loc>https://istack.cc/category/productivity/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/ai-photo/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/utilities/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/health/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/education/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/personalization/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://istack.cc/category/voice-commands/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -524,73 +548,73 @@
   </url>
   <url>
     <loc>https://istack.cc/glossary/ocr/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/pdf/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/digital-signature/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/pedometer/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/nfc/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/background-removal/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/unicode-fonts/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/live-wallpaper/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/document-scanner/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/calorie-tracking/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/bodyweight-workout/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://istack.cc/glossary/ar-measurement/</loc>
-    <lastmod>2026-12-13T14:50:34.823Z</lastmod>
+    <lastmod>2026-12-14T00:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
