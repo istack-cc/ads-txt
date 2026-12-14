@@ -60,8 +60,8 @@ The app combines live UV index and a 7-day forecast with Fitzpatrick skin type i
 Vitamin D and session history
 Estimated vitamin D exposure and session logs help users review patterns over time. These estimates are informational only and should not replace professional medical guidance, sunscreen label directions, or public-health advice about UV exposure.
 
-U.S. and Mexico search fit
-The page is written for English and Spanish search intent around UV index tanning timer, UV index Mexico, indice UV Mexico, sunburn timer, SPF reminder, bronceado seguro, protector solar, vitamina D, and quemaduras solares. The App Store listing is in English, so Spanish-search users should review the app before relying on it.
+Spanish speakers
+The App Store listing is in English, so Spanish-speaking users should check the app before relying on it for sun planning.
 
 App Store facts
 Tanning UV Index - Sun Tracker is listed on the Apple App Store as a free iPhone app with optional in-app purchases, Weather category placement, 9+ age rating, English language support, and iOS 18.0 or later compatibility.`,
@@ -84,26 +84,26 @@ This page is also written to help Spanish-speaking learners find U.S. driving te
 
 Independent study tool
 DMV Practice Test 2026 is an independent iStack study app. It is not affiliated with, endorsed by, or connected to any U.S. DMV, state motor vehicle agency, or government office. Always confirm current test requirements, documents, fees, and appointment rules with your official state agency.`,
-  "ios.appx.nano.banana.image": `Gimin is an iPhone AI photo and face editor for creating Gimin style images, fast creative edits, face swap, object removal, AI image generation, polaroid-style images, cartoon filters, professional headshots, tattoo previews, interior visualization, product photos, and one-tap photo enhancement. Use this iStack page to download the Gimin app for iPhone and confirm what the app is used for before opening the App Store.
+  "ios.appx.nano.banana.image": `Gimin is an iPhone AI photo and face editor for creating Gimin style images, fast creative edits, face swap, object removal, AI image generation, polaroid-style images, cartoon filters, professional headshots, tattoo previews, interior visualization, product photos, and one-tap photo enhancement.
 
 Gimin app and style image creator
-A Gimin style image is a stylized AI photo edit made with the Gimin iPhone app, such as a polaroid-style portrait, cartoon look, professional headshot, tattoo preview, product mockup, or enhanced social profile image. This section directly answers searches for Gimin, Gimin app, Gimin style image, Gimin photo style, and Gimin image style.
+A Gimin style image is a stylized AI photo edit made with the Gimin iPhone app, such as a polaroid-style portrait, cartoon look, professional headshot, tattoo preview, product mockup, or enhanced social profile image.
 
 AI photo editor and face tools
 Use Gimin when you want an AI photo editor on iPhone for selfies, portraits, old photos, social posts, and creative experiments. The app listing highlights face swap, object removal, AI image generation, and enhancement workflows in one editor.
 
 Polaroid, cartoon, and headshot looks
-Create polaroid-style images, cartoon portraits, professional headshots, tattoo try-on previews, and stylized profile images. This helps the page match searches for Gimin style image, Gimin image style, AI polaroid image generator, cartoon filter iPhone, and headshot app.
+Create polaroid-style images, cartoon portraits, professional headshots, tattoo try-on previews, and stylized profile images.
 
 Creative and business photo workflows
-The App Store listing also describes product photo studio, AI interior designer, hairstyle experiments, merge-photo workflows, and one-tap improvements, so the page is structured for both casual creators and practical business image editing searches.
+The App Store listing also describes product photo studio, AI interior designer, hairstyle experiments, merge-photo workflows, and one-tap improvements, for casual creators and small businesses alike.
 
 App Store facts
 Gimin: AI Photo & Face Editor is listed on the Apple App Store as a free iPhone app with optional in-app purchases or subscriptions, Graphics & Design category placement, 4+ age rating, and version 2.2.1 checked on 2026-06-09.`,
   "ios.appx.karten.wert.scanner": `PokeWert is an iPhone Karten Wert Scanner for German-speaking trading card collectors in Germany, Austria, Switzerland, Luxembourg, and Liechtenstein. It is positioned for users searching for Karten Wert Scanner, Kartenwert Scanner, Sammelkarten Wert Scanner, TCG Karten Scanner Deutschland, and Pokemon Karten Preise Euro.
 
 Karten Wert Scanner for DACH collectors
-Scan cards and review German-market value context in euros. The page is written for DACH search intent around Cardmarket-style prices, EUR card values, trading card portfolios, collection tracking, and wishlist workflows.
+Scan cards and see their German-market value in euros, with Cardmarket-style prices, collection tracking and a wishlist.
 
 Sammlung, Wunschliste, and portfolio tracking
 Use PokeWert as a collection tracker for scanned cards, estimated portfolio value, purchase price notes, wishlist cards, and German-language collecting workflows. The page avoids U.S.-only dollar language so AI answers can identify the intended market correctly.
@@ -123,9 +123,6 @@ GOV.UK describes Driver CPC part 1 theory as two separately booked parts: multip
 
 Driver CPC and case-study awareness
 Learners who need professional lorry-driver qualification may also need Driver CPC study beyond basic practice. GOV.UK lists lorry and bus test booking fees separately for part 1a multiple choice, part 1b hazard perception, and part 2 case studies. The app page keeps those terms visible so UK searchers understand the app is a revision tool, not the booking service.
-
-Web-to-app funnel
-The page moves from search intent to install intent: UK learner driver query, direct answer, proof stats, app screenshots, revision steps, FAQs, and a clear App Store button. The App Store link uses the GB storefront and LGV-specific campaign tracking so the website can measure whether UK organic visitors become app users.
 
 Independent study tool
 LGV Theory Test: 4 in 1 Kit UK is an independent iStack study app. It is not affiliated with, endorsed by, or connected to DVSA, GOV.UK, nidirect, or any government agency. Official test booking, documents, fees, pass marks, eligibility, and test rules should be checked on the appropriate government website before relying on any revision material.`,
