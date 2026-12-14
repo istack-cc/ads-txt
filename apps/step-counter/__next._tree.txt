@@ -10,4 +10,4 @@
 :HL["/_next/static/chunks/04qezrxgiewym.css","style"]
 :HL["/app-screenshots/com.istack.step_tracker/1.jpg","image"]
 :HL["/app-screenshots/com.istack.step_tracker/2.jpg","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"step-counter","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"WMPeGl6iVHNsgI8OmAcSs"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"step-counter","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"tOeh4MEZAsSMYUBG62lTc"}
