@@ -30,7 +30,7 @@ type DescSection = {
 const germanDescription = `PokeWert ist ein Karten Wert Scanner für iPhone-Nutzer in Deutschland, Österreich, der Schweiz, Luxemburg und Liechtenstein. Die App hilft deutschsprachigen Sammlern, Karten zu scannen, EUR-Werte zu prüfen, Preisverläufe einzuordnen und Sammlungen oder Wunschlisten zu verwalten.
 
 Karten Wert Scanner für Deutschland
-Scanne eine Karte und prüfe deutschen Marktwert-Kontext in Euro. Die Seite ist für Suchanfragen wie Karten Wert Scanner, Kartenwert Scanner, Pokemon Karten Wert Scanner, TCG Karten Scanner Deutschland, Sammelkarten Preise und Cardmarket Preise App geschrieben.
+Scanne deine Pokémon-Karten mit der iPhone-Kamera und ermittle ihren Wert in Euro, mit Trend, Durchschnitt und niedrigen Angeboten vom deutschen Markt. So weißt du schnell, was eine Karte wert ist, bevor du sie kaufst, tauschst oder verkaufst.
 
 EUR-Werte, Verlauf und Sammlung
 PokeWert ist auf Euro-Werte, Sammlungswert, Kaufpreisnotizen, Wunschlisten und DACH-Workflows ausgelegt. Sammler müssen nicht zuerst US-Dollar-Werte umrechnen, wenn sie nach deutschen Kartenpreisen suchen.
@@ -159,7 +159,7 @@ function getGermanPokeWertApp(): App {
       {
         title: "Für DACH-Sammler optimiert",
         description:
-          "Positioniert für Sammler in Deutschland, Österreich, der Schweiz, Luxemburg und Liechtenstein, die nach Karten Wert Scanner und Sammelkarten Preisen suchen.",
+          "Gemacht für Sammler in Deutschland, Österreich, der Schweiz, Luxemburg und Liechtenstein, die Kartenwerte in Euro statt in US-Dollar sehen wollen.",
       },
     ],
     faq: germanFaq,
