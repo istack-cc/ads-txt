@@ -130,8 +130,12 @@ function buildAppTitle(app: App) {
     return "Color Scanner and Detector - Get HEX Color Codes | iStack";
   }
 
+  if (app.id === "math-ai") {
+    return "Math AI - Math Solver from an Image or Photo | iStack";
+  }
+
   if (app.id === "gimin") {
-    return "Gimin Style Photo Editor - Free AI Image Maker | iStack";
+    return "Gimin - AI Photo Editor and Image Maker for iPhone | iStack";
   }
 
   if (app.id === "lgv-theory-test") {
@@ -151,7 +155,7 @@ function buildAppTitle(app: App) {
   }
 
   if (app.id === "nfc-card-reader") {
-    return "NFC Card Reader - Free EMV Bank Card Scanner | iStack";
+    return "NFC Card Reader - Bank, Debit and Credit Card Scanner | iStack";
   }
 
   if (app.id === "photo-collage") {
@@ -198,11 +202,15 @@ function buildAppDescription(app: App) {
   }
 
   if (app.id === "color-picker") {
-    return "Color Scanner: point your camera or pick from a photo to identify any color and get exact HEX, RGB, and HSL codes. Free color detector on Android.";
+    return "Free color scanner and color detector for Android. Point your camera or pick a photo to see what color it is and get its HEX, RGB and HSL codes.";
+  }
+
+  if (app.id === "math-ai") {
+    return "Math AI is a math solver for images on iPhone: snap a photo of a problem and get step-by-step answers for algebra, geometry, calculus and word problems.";
   }
 
   if (app.id === "gimin") {
-    return "Make Gimin-style AI photos free: turn any picture into the viral Gimin look with AI face swaps, polaroid effects, cartoons, and headshots on iPhone.";
+    return "Gimin is a free AI photo editor for iPhone. Turn any picture into a Gimin-style AI image with face swaps, polaroid effects, cartoons and headshots.";
   }
 
   if (app.id === "lgv-theory-test") {
@@ -222,7 +230,7 @@ function buildAppDescription(app: App) {
   }
 
   if (app.id === "nfc-card-reader") {
-    return "NFC Card Reader scans bank and NFC cards, reads EMV chip data, and validates card numbers with a built-in IBAN checker. Free on Android.";
+    return "Use your Android phone as a bank card scanner: tap a contactless debit or credit card to read its EMV chip data over NFC, offline. Free EMV card reader app.";
   }
 
   if (app.id === "photo-collage") {

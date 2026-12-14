@@ -53,7 +53,17 @@ const germanFaq: AppFaq[] = [
   {
     question: "Ist PokeWert für Deutschland, Österreich und die Schweiz gedacht?",
     answer:
-      "Ja. Die Seite ist für Deutschland, Österreich, die Schweiz, Luxemburg und Liechtenstein optimiert und nutzt Suchbegriffe wie Karten Wert Scanner, Kartenwert Scanner, TCG Karten Scanner und Sammelkarten Preise.",
+      "Ja. PokeWert ist für Sammler in Deutschland, Österreich, der Schweiz, Luxemburg und Liechtenstein gemacht und zeigt Kartenwerte in Euro.",
+  },
+  {
+    question: "Wie ermittle ich den Wert meiner Pokémon-Karten?",
+    answer:
+      "Öffne PokeWert, scanne die Karte mit der iPhone-Kamera und sieh dir den Wert in Euro an, mit Trend und 30-Tage-Durchschnitt. Danach kannst du die Karte in deiner Sammlung oder Wunschliste speichern.",
+  },
+  {
+    question: "Ist PokeWert kostenlos?",
+    answer:
+      "Ja. PokeWert kannst du kostenlos aus dem App Store laden. Optionale Premium-Funktionen können je nach Land und App-Store-Einstellungen angeboten werden.",
   },
   {
     question: "Zeigt PokeWert Werte in Euro?",
@@ -122,6 +132,9 @@ function getGermanPokeWertApp(): App {
     primary_keyword: "Karten Wert Scanner Deutschland",
     secondary_keywords: [
       "Pokemon Karten Wert Scanner",
+      "Pokemon Karten Wert App",
+      "Pokemon Karten Wert ermitteln",
+      "Pokemon Karten scannen",
       "Kartenwert Scanner iPhone",
       "TCG Karten Scanner Deutschland",
       "Sammelkarten Wert Scanner",
@@ -154,9 +167,9 @@ function getGermanPokeWertApp(): App {
 }
 
 export const metadata: Metadata = {
-  title: "PokeWert Karten Wert Scanner Deutschland | iStack",
+  title: "Pokémon Karten Wert Scanner App kostenlos - PokeWert | iStack",
   description:
-    "Karten auf dem iPhone scannen, EUR-Werte prüfen und Sammlung oder Wunschliste verwalten. PokeWert für Deutschland, Österreich und die Schweiz.",
+    "Pokémon-Karten scannen und den Wert in Euro ermitteln: PokeWert ist ein kostenloser Karten Wert Scanner fürs iPhone, mit Sammlung und Wunschliste.",
   keywords: [
     "Karten Wert Scanner Deutschland",
     "Pokemon Karten Wert Scanner",
@@ -181,7 +194,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "PokeWert Karten Wert Scanner Deutschland | iStack",
+    title: "Pokémon Karten Wert Scanner App kostenlos - PokeWert | iStack",
     description:
       "Karten scannen, EUR-Werte prüfen und Sammlungen für deutschsprachige TCG-Sammler verwalten.",
     type: "website",
@@ -199,7 +212,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PokeWert Karten Wert Scanner Deutschland | iStack",
+    title: "Pokémon Karten Wert Scanner App kostenlos - PokeWert | iStack",
     description:
       "Karten scannen, EUR-Werte prüfen und Sammlung oder Wunschliste auf dem iPhone verwalten.",
     images: [toAbsoluteUrl(OG_IMAGE)],

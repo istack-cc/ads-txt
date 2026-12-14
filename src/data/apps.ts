@@ -528,8 +528,30 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
   "nfc-card-reader": {
     seoCategory: "utilities",
     primary_keyword: "nfc card reader android",
-    secondary_keywords: ["emv card scanner android", "nfc wallet app android", "nfc scanner free android", "card reader nfc app"],
-    features: [], faq: [], competitors: [],
+    secondary_keywords: ["bank card scanner", "debit card scanner", "credit card reader nfc", "emv card reader app", "emv card scanner android", "nfc wallet app android", "nfc scanner free android", "card reader nfc app"],
+    features: [],
+    faq: [
+      {
+        question: "Can NFC Card Reader work as a bank card scanner?",
+        answer:
+          "Yes. Hold a contactless bank, debit or credit card against the back of your Android phone and NFC Card Reader reads the EMV chip data, such as the card scheme and expiry date. Reading happens on your phone over NFC, with no internet needed.",
+      },
+      {
+        question: "Is NFC Card Reader an online card reader?",
+        answer:
+          "No. NFC Card Reader reads cards on your own phone over NFC and works offline, so card data does not leave your device. It reads cards and cannot make payments.",
+      },
+      {
+        question: "Is NFC Card Reader free?",
+        answer:
+          "Yes. NFC Card Reader is free to download on Google Play. It is ad-supported, so there are no paywalls or subscription fees.",
+      },
+      {
+        question: "Does NFC Card Reader require an account?",
+        answer: "No account is required. Download NFC Card Reader and start scanning cards right away.",
+      },
+    ],
+    competitors: [],
   },
   "speaker-cleaner": {
     seoCategory: "utilities",
@@ -906,8 +928,29 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
   "math-ai": {
     seoCategory: "education",
     primary_keyword: "ai math solver camera ios",
-    secondary_keywords: ["photo math solver ios", "homework helper app ios", "step by step math ios", "algebra solver camera app"],
-    features: [], faq: [], competitors: [],
+    secondary_keywords: ["math solver image", "math solver from photo", "photo math solver ios", "homework helper app ios", "step by step math ios", "algebra solver camera app"],
+    features: [],
+    faq: [
+      {
+        question: "Can Math AI solve math from an image?",
+        answer:
+          "Yes. Take a photo of a math problem or pick an image from your gallery, and Math AI reads it and shows a step-by-step answer. It covers algebra, geometry, calculus and word problems.",
+      },
+      {
+        question: "Is Math AI free?",
+        answer:
+          "Yes, Math AI is free to download on the App Store. The app offers optional premium features through in-app purchase or subscription.",
+      },
+      {
+        question: "Does Math AI require an account?",
+        answer: "No account is required. Download Math AI and start solving problems right away.",
+      },
+      {
+        question: "Is Math AI available on iPhone?",
+        answer: "Yes. Math AI is an iPhone app and can be downloaded from the App Store.",
+      },
+    ],
+    competitors: [],
   },
   "ontario-g1-test": {
     seoCategory: "education",

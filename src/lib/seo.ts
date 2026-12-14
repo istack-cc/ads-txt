@@ -31,9 +31,9 @@ const OVERRIDES: Record<string, SeoOverride> = {
       "The 5 best free PDF scanner apps for Android in 2026, compared on price, OCR, offline use and privacy. No trials, paywalls or forced sign-in.",
   },
   "/best/best-free-step-counter-apps-android/": {
-    title: "Best free step counter apps for Android (2026)",
+    title: "Best free step counter app for Android (2026): 4 picks",
     description:
-      "The 4 best free step counter and pedometer apps for Android, compared on battery use, accounts, offline support and simplicity.",
+      "Looking for the best free step counter app for Android? We compared 4 free pedometer apps on battery use, accounts, offline support and simplicity.",
   },
   "/best/best-free-home-workout-apps-no-equipment/": {
     description:
