@@ -266,9 +266,9 @@ export const HOW_TO_ARTICLES: HowToArticle[] = [
 
   {
     slug: "how-to-identify-colors-from-camera",
-    title: "How to identify colors from your camera on Android",
+    title: "How to use a color scanner to identify colors on Android",
     description:
-      "Color Picker works as a camera color detector, color checker, and color code scanner for Android. Use it to identify colors from objects, images, and surfaces.",
+      "Use Color Picker as a free color scanner on Android: point your camera at any object or photo and get the color name plus HEX, RGB, HSL and CMYK codes.",
     app_id: "color-picker",
     steps: [
       {

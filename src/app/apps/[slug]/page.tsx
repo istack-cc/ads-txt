@@ -494,9 +494,9 @@ function getRelatedSeoLinks(app: App) {
     ],
     "color-picker": [
       {
-        title: "How to identify colors from your camera",
+        title: "How to use a color scanner on Android",
         href: "/how-to/how-to-identify-colors-from-camera/",
-        description: "Use Color Picker as a color detector, color checker, and color code scanner.",
+        description: "Scan any color with your camera and get its HEX, RGB, HSL and CMYK codes.",
       },
     ],
     "gps-photo": [

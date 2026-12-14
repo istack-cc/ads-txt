@@ -559,6 +559,8 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
     seoCategory: "utilities",
     primary_keyword: "color picker camera android",
     secondary_keywords: [
+      "color scanner",
+      "color scanner app",
       "color detector android free",
       "color code scanner",
       "color checker",
@@ -573,9 +575,9 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
           "Point the camera at a surface or object to identify color values for design, decor, craft, and accessibility checks.",
       },
       {
-        title: "Color code scanner",
+        title: "Color scanner for HEX, RGB, HSL and CMYK",
         description:
-          "Capture practical color codes from images, including hex-style values you can reuse in design notes or creative projects.",
+          "Scan a color with the camera or from a photo and get its name plus HEX, RGB, HSL and CMYK codes on one screen, ready to copy into design work.",
       },
       {
         title: "Simple color checker",
@@ -588,6 +590,11 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
         question: "What is a color detector app?",
         answer:
           "A color detector app identifies colors from a camera view or photo. Color Picker helps Android users check visible colors and capture reusable color code details.",
+      },
+      {
+        question: "Is Color Picker a color scanner app?",
+        answer:
+          "Yes. Color Picker works as a color scanner: aim the camera at any object, wall, fabric or screen and it shows the color name and its HEX, RGB, HSL and CMYK codes live. You can also scan colors from photos in your gallery.",
       },
       {
         question: "Can Color Picker scan color codes from real objects?",
@@ -1384,7 +1391,7 @@ const REMOTE_APPS: AppSeed[] = [
   {
     id: "color-picker",
     name: "Color Picker",
-    subtitle: "Color detector & identifier",
+    subtitle: "Color scanner & detector",
     packageId: "com.istack.color_identification",
     category: "Utilities",
     iconUrl: icon("A5AVBWldiKB1eP0Wt_AyoSM4sR8B1vPFA7yRW11SsCRnogD8NFVERi8QggVsZhVzFAAB-Mbodzl7dLmoOYtbtiw"),
