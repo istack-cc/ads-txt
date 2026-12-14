@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/seo";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import "@/components/inner-page/inner-page.css";
@@ -6,8 +7,16 @@ import { SUPPORT_EMAIL } from "@/data/apps";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | iStack",
-  description: "Privacy Policy for iStack apps.",
+  description: "How iStack apps handle your information: what is collected, third-party services, ad consent, data storage, children's privacy and your rights.",
   alternates: { canonical: "/privacy/" },
+  openGraph: {
+    title: "Privacy Policy | iStack",
+    description: "How iStack apps handle your information: what is collected, third-party services, ad consent, data storage, children's privacy and your rights.",
+    type: "website",
+    url: "/privacy/",
+    siteName: "iStack",
+    images: [SHARE_IMAGE],
+  },
 };
 
 export default function PrivacyPage() {

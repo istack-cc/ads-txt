@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE, metaDescription } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,18 +32,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: `What is ${entry.name}? | iStack Glossary`,
-    description: entry.definition.slice(0, 160),
+    description: metaDescription(entry.definition),
     alternates: { canonical: `/glossary/${entry.term}/` },
     openGraph: {
       title: `What is ${entry.name}? | iStack Glossary`,
-      description: entry.definition.slice(0, 160),
+      description: metaDescription(entry.definition),
       type: "article",
       url: `/glossary/${entry.term}/`,
+      siteName: "iStack",
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: `What is ${entry.name}? | iStack Glossary`,
-      description: entry.definition.slice(0, 160),
+      description: metaDescription(entry.definition),
+      images: [SHARE_IMAGE],
     },
   };
 }
@@ -51,6 +55,8 @@ export default async function GlossaryPage({ params }: PageProps) {
   const { term } = await params;
   const entry = getGlossaryByTerm(term);
   if (!entry) notFound();
+  // Link only to terms that have their own page.
+  const relatedTerms = (entry.related_terms ?? []).filter((t) => GLOSSARY_TERMS.some((g) => g.term === t));
 
   const relatedApps = (entry.related_apps ?? [])
     .map((id) => getAppBySlug(id))
@@ -71,7 +77,7 @@ export default async function GlossaryPage({ params }: PageProps) {
     },
     generateBreadcrumbListSchema([
       { name: "Home", item: SITE_URL },
-      { name: "Glossary", item: `${SITE_URL}/glossary/` },
+      { name: "Mobile app glossary", item: `${SITE_URL}/glossary/` },
       { name: entry.name, item: `${SITE_URL}/glossary/${entry.term}/` },
     ]),
   ]);
@@ -95,6 +101,12 @@ export default async function GlossaryPage({ params }: PageProps) {
             <li>
               <Link href="/" style={{ color: "var(--accent)" }} className="hover:underline underline-offset-2">
                 Home
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li>
+              <Link href="/glossary/" style={{ color: "var(--accent)" }} className="hover:underline underline-offset-2">
+                Mobile app glossary
               </Link>
             </li>
             <li aria-hidden="true">›</li>
@@ -174,7 +186,7 @@ export default async function GlossaryPage({ params }: PageProps) {
         )}
 
         {/* Related terms */}
-        {entry.related_terms && entry.related_terms.length > 0 && (
+        {relatedTerms.length > 0 && (
           <section aria-labelledby="related-terms-heading">
             <h2
               id="related-terms-heading"
@@ -184,7 +196,7 @@ export default async function GlossaryPage({ params }: PageProps) {
               Related terms
             </h2>
             <div className="flex flex-wrap gap-2">
-              {entry.related_terms.map((t) => (
+              {relatedTerms.map((t) => (
                 <Link
                   key={t}
                   href={`/glossary/${t}/`}

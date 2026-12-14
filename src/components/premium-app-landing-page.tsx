@@ -162,17 +162,16 @@ function getScreensIntro(app: App) {
   if (app.id === "lgv-theory-test") {
     return {
       eyebrow: "UK LGV revision",
-      title: "Move from lorry theory search to App Store practice.",
+      title: "LGV Theory Test screenshots",
       body:
-        "The page now treats screenshots as part of a conversion path: UK learner query, DVSA-style study context, real app screens, and a direct iPhone install action.",
+        "Real iPhone screens from the app: DVSA-style multiple choice questions, hazard perception practice, mock tests, and Driver CPC revision.",
     };
   }
 
   return {
     eyebrow: "Screens",
-    title: "The product stays visible.",
-    body:
-      "A cleaner page should make the app easier to judge. Real screens, compact proof, and direct store actions do the work without extra decoration.",
+    title: `${app.name} screenshots`,
+    body: `Real screens from ${app.name}, so you can see how it looks and works before you install it from ${platformStore(app)}.`,
   };
 }
 
@@ -186,14 +185,14 @@ function getHowToIntro(app: App) {
 
   if (app.id === "lgv-theory-test") {
     return {
-      eyebrow: "Revision funnel",
-      title: "Three steps from UK search to LGV practice.",
+      eyebrow: "How it works",
+      title: "How to revise with LGV Theory Test",
     };
   }
 
   return {
     eyebrow: "How it works",
-    title: "Three steps, no friction.",
+    title: `How to use ${app.name}`,
   };
 }
 
@@ -206,6 +205,7 @@ function getLandingLabels(app: App, category: CategoryLike) {
       features: `Was ${app.name} kann`,
       viewScreens: "View screens",
       about: "Über",
+      aboutHeading: `Über ${app.name}`,
       faq: "Häufige Fragen",
       ready: `Bereit für ${app.name}?`,
       readyBody: `Kostenlos im ${platformStore(app)}, mit direktem Einstieg in den Karten-Scanner.`,
@@ -220,6 +220,7 @@ function getLandingLabels(app: App, category: CategoryLike) {
       features: "What the LGV theory app covers",
       viewScreens: "View screens",
       about: "UK test prep",
+      aboutHeading: `About ${app.name}`,
       faq: "LGV theory test questions",
       ready: "Ready to revise for your LGV theory test?",
       readyBody:
@@ -233,7 +234,8 @@ function getLandingLabels(app: App, category: CategoryLike) {
     home: "Home",
     features: `What ${app.name} does`,
     viewScreens: "View screens",
-    about: "About",
+    about: "Developer",
+    aboutHeading: `About ${app.name}`,
     faq: "Frequently asked questions",
     ready: `Ready to try ${app.name}?`,
     readyBody: `Free on ${platformStore(app)}, with a direct path into the core workflow.`,
@@ -532,7 +534,7 @@ export function PremiumAppLandingPage({
         <section className="ap-section" aria-labelledby="ap-about">
           <div className="ap-wrap ap-split">
             <div className="ap-head ap-sticky" data-reveal>
-              <h2 id="ap-about" className="ap-h2">{app.name}</h2>
+              <h2 id="ap-about" className="ap-h2">{labels.aboutHeading}</h2>
               <p className="ap-kicker ap-kicker--row">
                 {labels.about} ·{" "}
                 <a href={devUrl} target="_blank" rel="noopener noreferrer" className="ap-link">

@@ -33,12 +33,6 @@ export function generateOrganizationSchema() {
       "health and fitness apps",
       "app store optimization",
     ],
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: ORGANIZATION.aggregate_stats.avg_rating,
-      reviewCount: ORGANIZATION.aggregate_stats.total_installs,
-      bestRating: 5,
-    },
   };
 }
 
@@ -49,11 +43,7 @@ export function generateWebSiteSchema() {
     url: SITE_URL,
     name: ORGANIZATION.name,
     publisher: { "@id": ORG_ID },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${SITE_URL}/?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    inLanguage: "en-US",
   };
 }
 
@@ -75,6 +65,14 @@ export function generateHomePageSchema() {
       "productivity apps",
     ],
   };
+}
+
+function toIsoDate(value?: string): string | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function schemaCategory(app: App): string {
@@ -122,7 +120,8 @@ export function generateSoftwareApplicationSchema(app: App) {
     publisher: { "@id": ORG_ID },
   };
 
-  if (app.playStoreUpdatedOn) schema.dateModified = app.playStoreUpdatedOn;
+  const modified = toIsoDate(app.playStoreUpdatedOn);
+  if (modified) schema.dateModified = modified;
   if (app.playStoreContentRating) schema.contentRating = app.playStoreContentRating;
   if (app.id === "ai-tanning") {
     schema.applicationSubCategory = "Weather";
@@ -340,10 +339,12 @@ export function generateSoftwareApplicationSchema(app: App) {
       "Independent TCG utility",
     ];
   }
-  if (app.rating) {
+  // Google only accepts an AggregateRating with a real rating count from the store.
+  if (app.rating && app.ratingCount) {
     schema.aggregateRating = {
       "@type": "AggregateRating",
       ratingValue: app.rating,
+      ratingCount: app.ratingCount,
       bestRating: 5,
     };
   }
@@ -414,11 +415,8 @@ export function generateCollectionPageSchema(
     description: category.description || `Free ${category.name.toLowerCase()} apps for Android and iOS.`,
     url,
     publisher: { "@id": ORG_ID },
-    hasPart: apps.map((app) => ({
-      "@type": "SoftwareApplication",
-      "@id": `${SITE_URL}/apps/${app.id}/#app`,
-      name: app.name,
-    })),
+    // Plain references: the full SoftwareApplication entity lives on each app page.
+    hasPart: apps.map((app) => ({ "@id": `${SITE_URL}/apps/${app.id}/#app` })),
   };
 }
 
@@ -479,12 +477,8 @@ export function generateItemListSchema(apps: App[], listName = "iStack Apps") {
     itemListElement: apps.map((app, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: {
-        "@type": "SoftwareApplication",
-        "@id": `${SITE_URL}/apps/${app.id}/#app`,
-        name: app.name,
-        url: `${SITE_URL}/apps/${app.id}/`,
-      },
+      name: app.name,
+      url: `${SITE_URL}/apps/${app.id}/`,
     })),
   };
 }

@@ -45,6 +45,10 @@ export function Footer() {
           <div>
             <h2>Studio</h2>
             <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+            <a href="/how-to/">How-to guides</a>
+            <a href="/best/">Best app lists</a>
+            <a href="/compare/">Comparisons</a>
+            <a href="/glossary/">Glossary</a>
             <a href="/privacy/">Privacy</a>
             <a href="/terms/">Terms</a>
           </div>

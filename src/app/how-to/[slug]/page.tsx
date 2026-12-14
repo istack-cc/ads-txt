@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE, seoDescription, seoTitle } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAppBySlug } from "@/data/apps";
@@ -67,20 +68,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const article = getHowToBySlug(slug);
   if (!article) return { title: "Not Found | iStack" };
 
+  const path = `/how-to/${article.slug}/`;
+  const title = `${seoTitle(path, article.title)} | iStack`;
+  const description = seoDescription(path, article.description);
+
   return {
-    title: `${article.title} | iStack`,
-    description: article.description,
-    alternates: { canonical: `/how-to/${article.slug}/` },
+    title,
+    description,
+    alternates: { canonical: path },
     openGraph: {
-      title: `${article.title} | iStack`,
-      description: article.description,
+      title,
+      description,
       type: "article",
-      url: `/how-to/${article.slug}/`,
+      url: path,
+      siteName: "iStack",
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${article.title} | iStack`,
-      description: article.description,
+      title,
+      description,
+      images: [SHARE_IMAGE],
     },
   };
 }
@@ -130,6 +138,12 @@ export default async function HowToPage({ params }: PageProps) {
             <li>
               <Link href="/" style={{ color: "var(--accent)" }} className="hover:underline underline-offset-2">
                 Home
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li>
+              <Link href="/how-to/" style={{ color: "var(--accent)" }} className="hover:underline underline-offset-2">
+                How-to guides
               </Link>
             </li>
             <li aria-hidden="true">›</li>

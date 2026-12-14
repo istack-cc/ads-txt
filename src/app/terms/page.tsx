@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/seo";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import "@/components/inner-page/inner-page.css";
@@ -6,8 +7,16 @@ import { SUPPORT_EMAIL } from "@/data/apps";
 
 export const metadata: Metadata = {
   title: "Terms of Service | iStack",
-  description: "Terms of Service for iStack apps.",
+  description: "The terms for using iStack apps: acceptable use, AI-generated content, advertisements, intellectual property, warranties, liability and contact.",
   alternates: { canonical: "/terms/" },
+  openGraph: {
+    title: "Terms of Service | iStack",
+    description: "The terms for using iStack apps: acceptable use, AI-generated content, advertisements, intellectual property, warranties, liability and contact.",
+    type: "website",
+    url: "/terms/",
+    siteName: "iStack",
+    images: [SHARE_IMAGE],
+  },
 };
 
 export default function TermsPage() {

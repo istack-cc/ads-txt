@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE, seoDescription, seoTitle } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -30,20 +31,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const article = getBestOfBySlug(slug);
   if (!article) return { title: "Not Found | iStack" };
 
+  const path = `/best/${article.slug}/`;
+  const title = `${seoTitle(path, article.title)} | iStack`;
+  const description = seoDescription(path, article.description);
+
   return {
-    title: `${article.title} | iStack`,
-    description: article.description,
-    alternates: { canonical: `/best/${article.slug}/` },
+    title,
+    description,
+    alternates: { canonical: path },
     openGraph: {
-      title: `${article.title} | iStack`,
-      description: article.description,
+      title,
+      description,
       type: "article",
-      url: `/best/${article.slug}/`,
+      url: path,
+      siteName: "iStack",
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${article.title} | iStack`,
-      description: article.description,
+      title,
+      description,
+      images: [SHARE_IMAGE],
     },
   };
 }
@@ -76,14 +84,9 @@ export default async function BestOfPage({ params }: PageProps) {
     itemListElement: picks.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: {
-        "@type": "SoftwareApplication",
-        name: p.name,
-        description: p.one_liner,
-        ...(p.cta_url ? { url: p.cta_url } : {}),
-        applicationCategory: "MobileApplication",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      },
+      name: p.name,
+      description: p.one_liner,
+      ...(p.app ? { url: `${SITE_URL}/apps/${p.app.id}/` } : p.cta_url ? { url: p.cta_url } : {}),
     })),
   };
 
@@ -91,7 +94,7 @@ export default async function BestOfPage({ params }: PageProps) {
     generateOrganizationSchema(),
     generateBreadcrumbListSchema([
       { name: "Home", item: SITE_URL },
-      { name: "Best-of guides", item: `${SITE_URL}/best/` },
+      { name: "Best free app lists", item: `${SITE_URL}/best/` },
       { name: article.title, item: `${SITE_URL}/best/${article.slug}/` },
     ]),
     itemListSchema,
@@ -117,6 +120,12 @@ export default async function BestOfPage({ params }: PageProps) {
             <li>
               <Link href="/" style={{ color: "var(--accent)" }} className="hover:underline underline-offset-2">
                 Home
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li>
+              <Link href="/best/" style={{ color: "var(--accent)" }} className="hover:underline underline-offset-2">
+                Best free app lists
               </Link>
             </li>
             <li aria-hidden="true">›</li>

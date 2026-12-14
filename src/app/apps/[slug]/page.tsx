@@ -240,8 +240,9 @@ function buildAppDescription(app: App) {
       : app.platform === "both"
         ? `Free app for Android and iPhone.`
         : `Free Android app on Google Play.`;
+  // Only quote install counts that help a searcher decide (1K+); "5+ installs" reads as unproven.
   const installs =
-    app.playStoreInstalls && !["0+", "1+"].includes(app.playStoreInstalls)
+    app.playStoreInstalls && /K\+|M\+/.test(app.playStoreInstalls)
       ? `${app.playStoreInstalls} installs.`
       : "";
 

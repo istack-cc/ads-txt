@@ -4,13 +4,13 @@
 export const dynamic = "force-static";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://istack.cc";
-const NOW = new Date().toISOString();
+const SITE_UPDATED = "2026-12-14T00:00:00.000Z";
 
 const URLS = [
-  { loc: "/", changefreq: "daily", priority: "1.0", lastmod: NOW },
+  { loc: "/", changefreq: "weekly", priority: "1.0", lastmod: SITE_UPDATED },
   { loc: "/research/free-app-landscape-2026/", changefreq: "yearly", priority: "0.9", lastmod: "2026-04-19T00:00:00.000Z" },
-  { loc: "/privacy/", changefreq: "monthly", priority: "0.3", lastmod: NOW },
-  { loc: "/terms/", changefreq: "monthly", priority: "0.3", lastmod: NOW },
+  { loc: "/privacy/", changefreq: "yearly", priority: "0.3", lastmod: "2026-04-08T00:00:00.000Z" },
+  { loc: "/terms/", changefreq: "yearly", priority: "0.3", lastmod: "2026-04-08T00:00:00.000Z" },
 ];
 
 export function GET() {

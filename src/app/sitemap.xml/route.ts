@@ -8,7 +8,8 @@ import { HOW_TO_ARTICLES } from "@/data/how-to";
 export const dynamic = "force-static";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://istack.cc";
-const NOW = new Date().toISOString();
+// Date of the last content release. Bump it when pages change, so lastmod stays truthful.
+const SITE_UPDATED = "2026-12-14T00:00:00.000Z";
 const FALLBACK_LASTMOD = "2026-06-09T00:00:00.000Z";
 
 type SitemapUrl = {
@@ -34,15 +35,19 @@ function escapeXml(value: string) {
 
 function buildUrls(): SitemapUrl[] {
   const coreUrls: SitemapUrl[] = [
-    { loc: "/", changefreq: "daily", priority: "1.0", lastmod: NOW },
+    { loc: "/", changefreq: "weekly", priority: "1.0", lastmod: SITE_UPDATED },
     {
       loc: "/research/free-app-landscape-2026/",
       changefreq: "yearly",
       priority: "0.9",
       lastmod: "2026-04-19T00:00:00.000Z",
     },
-    { loc: "/privacy/", changefreq: "monthly", priority: "0.3", lastmod: NOW },
-    { loc: "/terms/", changefreq: "monthly", priority: "0.3", lastmod: NOW },
+    { loc: "/privacy/", changefreq: "yearly", priority: "0.3", lastmod: "2026-04-08T00:00:00.000Z" },
+    { loc: "/terms/", changefreq: "yearly", priority: "0.3", lastmod: "2026-04-08T00:00:00.000Z" },
+    { loc: "/how-to/", changefreq: "monthly", priority: "0.7", lastmod: SITE_UPDATED },
+    { loc: "/best/", changefreq: "monthly", priority: "0.7", lastmod: SITE_UPDATED },
+    { loc: "/compare/", changefreq: "monthly", priority: "0.6", lastmod: SITE_UPDATED },
+    { loc: "/glossary/", changefreq: "monthly", priority: "0.5", lastmod: SITE_UPDATED },
   ];
 
   const appUrls: SitemapUrl[] = APPS.map((app) => ({
@@ -62,7 +67,7 @@ function buildUrls(): SitemapUrl[] {
 
   const categoryUrls: SitemapUrl[] = CATEGORIES_LIST.map((category) => ({
     loc: `/category/${category.slug}/`,
-    lastmod: NOW,
+    lastmod: SITE_UPDATED,
     changefreq: "weekly",
     priority: "0.9",
   }));
@@ -90,7 +95,7 @@ function buildUrls(): SitemapUrl[] {
 
   const glossaryUrls: SitemapUrl[] = GLOSSARY_TERMS.map((term) => ({
     loc: `/glossary/${term.term}/`,
-    lastmod: NOW,
+    lastmod: SITE_UPDATED,
     changefreq: "monthly",
     priority: "0.6",
   }));

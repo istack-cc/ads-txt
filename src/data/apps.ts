@@ -90,6 +90,7 @@ export interface App {
   competitors: AppCompetitor[];
   release_date?: string;
   rating?: number;
+  ratingCount?: number;
 }
 
 export const CATEGORIES: AppCategory[] = [
@@ -271,6 +272,7 @@ interface AppSeoData {
   faq: AppFaq[];
   competitors: AppCompetitor[];
   rating?: number;
+  ratingCount?: number;
   release_date?: string;
 }
 

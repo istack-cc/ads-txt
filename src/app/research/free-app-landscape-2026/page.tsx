@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CATEGORIES_LIST } from "@/data/categories";
+import { SHARE_IMAGE } from "@/lib/seo";
 import Link from "next/link";
 import { APPS } from "@/data/apps";
 import {
@@ -19,7 +21,7 @@ const PUBLISHED = "2026-04-19";
 export const metadata: Metadata = {
   title: "The free Android & iOS app landscape in 2026 — iStack Research",
   description:
-    "Original analysis of 45 free Android and iOS apps across 7 categories, covering 419,000+ installs: what makes a 'truly free' app truly free, category install distribution, rating patterns, and the hidden cost of account-gated apps.",
+    "Original analysis of 45 free Android and iOS apps across 7 categories and 419,000+ installs: what truly free means, install patterns and account gates.",
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: "The free Android & iOS app landscape in 2026 — iStack Research",
@@ -27,12 +29,15 @@ export const metadata: Metadata = {
       "Original data on 45 free apps across 419K+ installs: category distribution, rating patterns, account-free vs account-gated apps, and what 'free' actually means in 2026.",
     type: "article",
     url: CANONICAL,
+    siteName: "iStack",
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "The free Android & iOS app landscape in 2026 — iStack Research",
     description:
       "Original data on 45 free apps across 419K+ installs: category distribution, rating patterns, account-free vs account-gated apps, and what 'free' actually means in 2026.",
+    images: [SHARE_IMAGE],
   },
 };
 
@@ -455,7 +460,7 @@ export default function ResearchPage() {
                       style={{ color: "var(--foreground)" }}
                     >
                       <Link
-                        href={`/category/${r.slug}/`}
+                        href={`/category/${CATEGORIES_LIST.find((c) => c.id === r.slug)?.slug ?? r.slug}/`}
                         style={{ color: "var(--accent)" }}
                         className="hover:underline underline-offset-2"
                       >

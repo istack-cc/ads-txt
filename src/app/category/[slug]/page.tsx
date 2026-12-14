@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE, metaDescription } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const appsInCategory = getAppsForCategory(category);
   const count = appsInCategory.length;
   const title = `${category.name} Apps — Free, No Subscription | iStack`;
-  const description = `${count} free ${category.name.toLowerCase()} apps by iStack. ${capitalize(category.hub_keyword)}. No subscriptions, no accounts, no dark patterns.`;
+  const description = metaDescription(`${count} free ${category.name.toLowerCase()} apps by iStack. ${capitalize(category.hub_keyword)}. No subscriptions, no accounts, no dark patterns.`);
 
   return {
     title,
@@ -52,11 +53,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "website",
       url: `/category/${slug}/`,
       siteName: "iStack",
+      images: [SHARE_IMAGE],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
+      images: [SHARE_IMAGE],
     },
   };
 }
@@ -120,7 +123,7 @@ function getCategoryFaqs(category: CategoryData, apps: App[]) {
     },
     {
       question: `Who makes these ${catName} apps?`,
-      answer: `iStack is an independent app publisher that has shipped 45 apps on Android and iOS with 419K+ total installs. Every app is maintained and updated regularly.`,
+      answer: `iStack is an independent app publisher that has shipped ${APPS.length} apps on Android and iOS with 419K+ total installs. Every app is maintained and updated regularly.`,
     },
     {
       question: `How often are iStack ${catName} apps updated?`,
