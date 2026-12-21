@@ -10,4 +10,4 @@
 :HL["/_next/static/css/079e69356adbc2ce.css","style"]
 :HL["/app-screenshots/ios.appx.tcg.card.value.scanner/1.webp","image"]
 :HL["/app-screenshots/ios.appx.tcg.card.value.scanner/2.webp","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"tcg-scanner","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"6d4k_9dtgODanrjlmTO-G"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"apps","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"tcg-scanner","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"e5kkB7WcKV0TVbpIGSPc-"}
