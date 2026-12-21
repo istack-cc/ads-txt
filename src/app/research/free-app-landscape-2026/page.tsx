@@ -4,6 +4,7 @@ import { SHARE_IMAGE } from "@/lib/seo";
 import Link from "next/link";
 import { APPS } from "@/data/apps";
 import {
+  founderRefs,
   generateGraph,
   generateOrganizationSchema,
   generateBreadcrumbListSchema,
@@ -186,7 +187,7 @@ export default function ResearchPage() {
         "Original analysis of 45 free apps across 7 categories covering 419,000+ installs.",
       datePublished: PUBLISHED,
       dateModified: PUBLISHED,
-      author: { "@id": `${SITE_URL}/#founder` },
+      author: founderRefs(),
       publisher: { "@id": `${SITE_URL}/#organization` },
       mainEntityOfPage: `${SITE_URL}${CANONICAL}`,
     },

@@ -18,15 +18,14 @@ export function generateOrganizationSchema() {
       url: ORGANIZATION.logo,
     },
     sameAs: ORGANIZATION.sameAs,
-    // Also the target of the research page's author reference (`#founder`).
-    founder: {
+    // The research page credits the same people as authors (founderRefs()).
+    founder: ORGANIZATION.founders.map((f) => ({
       "@type": "Person",
-      "@id": `${SITE_URL}/#founder`,
-      name: ORGANIZATION.founder.name,
-      url: ORGANIZATION.url,
-      sameAs: ORGANIZATION.founder.sameAs,
+      "@id": `${SITE_URL}/#founder-${f.id}`,
+      name: f.name,
+      ...(f.sameAs.length ? { sameAs: f.sameAs } : {}),
       worksFor: { "@id": ORG_ID },
-    },
+    })),
     contactPoint: {
       "@type": "ContactPoint",
       email: ORGANIZATION.contact_email,
@@ -43,6 +42,11 @@ export function generateOrganizationSchema() {
       "app store optimization",
     ],
   };
+}
+
+/** References to the founders defined in the Organization node, for an author field. */
+export function founderRefs() {
+  return ORGANIZATION.founders.map((f) => ({ "@id": `${SITE_URL}/#founder-${f.id}` }));
 }
 
 export function generateWebSiteSchema() {

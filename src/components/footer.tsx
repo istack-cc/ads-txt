@@ -1,5 +1,6 @@
 import { DEVELOPER_URL, IOS_DEVELOPER_URL, SUPPORT_EMAIL } from "@/data/apps";
 import { CATEGORIES_LIST } from "@/data/categories";
+import { ORGANIZATION } from "@/data/organization";
 import "./footer.css";
 
 // Keyword-named links to the most searched app pages (internal linking for search).
@@ -21,7 +22,7 @@ export function Footer() {
     <footer id="site-footer" className="ft" aria-label="Site footer">
       <div className="ft-top">
         <p className="ft-line">
-          Small, free apps that do one job well, made and kept up to date by Mohamed Haizoun.
+          Small, free apps that do one job well. Built and kept up to date by one independent studio.
         </p>
         <nav className="ft-cols" aria-label="Footer navigation">
           <div>
@@ -55,7 +56,7 @@ export function Footer() {
         </nav>
       </div>
       <p className="ft-name" aria-hidden="true">iStack</p>
-      <p className="ft-small">© {year} iStack by Mohamed Haizoun. All apps free to start.</p>
+      <p className="ft-small">© {year} iStack by {ORGANIZATION.founders_line}. All apps free to start.</p>
     </footer>
   );
 }

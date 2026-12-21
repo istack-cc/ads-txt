@@ -88,9 +88,8 @@ export function Manifesto({
   const tokens: Tok[] = [
     { k: "icon", i: 0, size: 1.25, rot: -12 },
     { k: "w", text: "Built" },
-    ...words("by", true),
-    { k: "label", text: "Mohamed Haizoun", tone: "peach", rot: -6, dot: true },
-    ...words("as one", true),
+    { k: "label", text: "one maker", tone: "peach", rot: -8, dot: true },
+    ...words("by one", true),
     ...words("independent studio"),
     { k: "icon", i: 1, size: 1.05, rot: 10 },
     { k: "w", text: "for", mute: true },
@@ -129,7 +128,7 @@ export function Manifesto({
   ];
 
   const srSentence =
-    `Built by Mohamed Haizoun as one independent studio for Android and iPhone: every app opens fast, asks for no account, ` +
+    `Built by one independent studio for Android and iPhone: every app opens fast, asks for no account, ` +
     `stays free, and does its one job well. ${totalApps} apps, ${installsLabel} installs, ` +
     `rated ${rating} stars, and counting.`;
 
