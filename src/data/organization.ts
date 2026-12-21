@@ -9,6 +9,11 @@ export const ORGANIZATION = {
     "https://sites.google.com/view/istack",
   ],
   contact_email: "contact@istack.cc",
+  /** The person behind iStack: shown in the footer and manifesto, and as the founder in the structured data. */
+  founder: {
+    name: "Mohamed Haizoun",
+    sameAs: ["https://apps.apple.com/us/developer/mohamed-haizoun/id1788796086", "https://github.com/istackdev"],
+  },
   aggregate_stats: {
     total_apps: 52,
     total_installs: 419000,

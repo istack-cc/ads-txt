@@ -18,6 +18,15 @@ export function generateOrganizationSchema() {
       url: ORGANIZATION.logo,
     },
     sameAs: ORGANIZATION.sameAs,
+    // Also the target of the research page's author reference (`#founder`).
+    founder: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#founder`,
+      name: ORGANIZATION.founder.name,
+      url: ORGANIZATION.url,
+      sameAs: ORGANIZATION.founder.sameAs,
+      worksFor: { "@id": ORG_ID },
+    },
     contactPoint: {
       "@type": "ContactPoint",
       email: ORGANIZATION.contact_email,

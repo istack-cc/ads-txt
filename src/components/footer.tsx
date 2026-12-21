@@ -21,7 +21,7 @@ export function Footer() {
     <footer id="site-footer" className="ft" aria-label="Site footer">
       <div className="ft-top">
         <p className="ft-line">
-          Small, free apps that do one job well. Built and kept up to date by one independent studio.
+          Small, free apps that do one job well, made and kept up to date by Mohamed Haizoun.
         </p>
         <nav className="ft-cols" aria-label="Footer navigation">
           <div>
@@ -55,7 +55,7 @@ export function Footer() {
         </nav>
       </div>
       <p className="ft-name" aria-hidden="true">iStack</p>
-      <p className="ft-small">© {year} iStack. All apps free to start.</p>
+      <p className="ft-small">© {year} iStack by Mohamed Haizoun. All apps free to start.</p>
     </footer>
   );
 }
