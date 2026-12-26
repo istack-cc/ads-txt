@@ -111,6 +111,9 @@ Use PokeWert as a collection tracker for scanned cards, estimated portfolio valu
 Independent collector utility
 PokeWert is an independent iStack utility. It is not affiliated with, endorsed by, or sponsored by Nintendo, The Pokemon Company, Pokemon, Cardmarket, or any trading card publisher or marketplace.
 
+Pricing
+PokeWert is free to download from the App Store and starts with a 3-day free trial. After the trial, PokeWert costs €8.99 per week (Weekly Premium), €44.99 per year (Annual Premium), or €79.99 one-time (Lifetime Access), based on the German App Store listing this page links to.
+
 Availability note
 The portfolio links to the German App Store storefront for PokeWert. Country availability, premium options, compatibility, and marketplace data can change, so collectors should confirm current details on the App Store before downloading.`,
   "ios.appx.lgvhgv": `LGV Theory Test: 4 in 1 Kit UK is an iPhone revision app for UK learner lorry drivers preparing for LGV and HGV theory test study. The page is built as a web-to-app funnel: answer the learner's UK test questions first, show the app screens, then send high-intent visitors to the App Store listing.

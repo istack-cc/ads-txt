@@ -73,7 +73,7 @@ function storeCtaLabel(app: App, de = false) {
   if (app.id === "lgv-theory-test") return "Practice on iPhone";
   if (app.platform === "both") return "Get free app";
   // PokeWert is free to download, but usable only with a 3-day trial and then a paid plan.
-  if (de) return "Im App Store laden";
+  if (app.id === "pokewert") return de ? "Im App Store laden" : "Download on the App Store";
   return "Free download";
 }
 
@@ -91,7 +91,10 @@ function getProofStats(app: App, category: CategoryLike) {
   const installs = parseInt((app.playStoreInstalls ?? "0").replace(/\D/g, ""), 10) || 0;
   const de = app.id === "pokewert" && category.name === "Dienstprogramme";
   const stats: { value: string; label: string; href?: string }[] = [
-    { value: de ? "3 Tage Test" : "Free", label: de ? "Preis" : "Start" },
+    {
+      value: de ? "3 Tage Test" : app.id === "pokewert" ? "3-day trial" : "Free",
+      label: de ? "Preis" : app.id === "pokewert" ? "Price" : "Start",
+    },
     { value: platformLabel(app), label: de ? "Plattform" : "Platform" },
   ];
   if (app.rating) stats.push({ value: app.rating.toFixed(1), label: de ? "Bewertung" : "Rating" });
@@ -229,6 +232,22 @@ function getLandingLabels(app: App, category: CategoryLike) {
       readyBody: `Im ${platformStore(app)} laden und 3 Tage kostenlos testen. Danach 8,99 €/Woche, 44,99 €/Jahr oder 79,99 € einmalig.`,
       more: `Mehr ${category.name}`,
       seeAll: "Alle anzeigen",
+    };
+  }
+
+  if (app.id === "pokewert") {
+    return {
+      home: "Home",
+      features: `What ${app.name} does`,
+      viewScreens: "View screens",
+      about: "Developer",
+      aboutHeading: `About ${app.name}`,
+      faq: "Frequently asked questions",
+      ready: `Ready to try ${app.name}?`,
+      readyBody:
+        "Download on the App Store and start with a 3-day free trial. After the trial: €8.99/week, €44.99/year, or €79.99 one-time.",
+      more: `More ${category.name}`,
+      seeAll: "See all",
     };
   }
 

@@ -784,6 +784,11 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
           "No. PokeWert is an independent collector utility. It is not affiliated with, endorsed by, or sponsored by Nintendo, The Pokemon Company, or Cardmarket.",
       },
       {
+        question: "Is PokeWert free?",
+        answer:
+          "PokeWert is free to download from the App Store and starts with a 3-day free trial. After the trial, it costs €8.99 per week, €44.99 per year, or €79.99 one-time (Lifetime Access).",
+      },
+      {
         question: "Is PokeWert available in the U.S. App Store?",
         answer:
           "The current App Store listing is available through the German storefront. The portfolio links directly to that German App Store page.",

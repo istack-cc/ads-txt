@@ -52,7 +52,8 @@ function buildUrls(): SitemapUrl[] {
 
   const appUrls: SitemapUrl[] = APPS.map((app) => ({
     loc: `/apps/${app.id}/`,
-    lastmod: toIsoDate(app.playStoreUpdatedOn ?? app.release_date),
+    // English PokeWert page content was updated on Dec 26, 2026.
+    lastmod: app.id === "pokewert" ? "2026-12-26T00:00:00.000Z" : toIsoDate(app.playStoreUpdatedOn ?? app.release_date),
     changefreq: "weekly",
     priority: "0.8",
   }));
