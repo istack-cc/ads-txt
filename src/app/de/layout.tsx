@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
-import "./globals.css";
+import "@/app/globals.css";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://istack.cc";
@@ -87,14 +87,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default function GermanRootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
     <html
-      lang="en"
+      lang="de"
       suppressHydrationWarning
       className={`${serif.variable} ${jakarta.variable} ${display.variable} ${text.variable} h-full antialiased`}
     >

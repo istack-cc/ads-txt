@@ -69,9 +69,11 @@ function platformLabel(app: App) {
   return "Android";
 }
 
-function storeCtaLabel(app: App) {
+function storeCtaLabel(app: App, de = false) {
   if (app.id === "lgv-theory-test") return "Practice on iPhone";
   if (app.platform === "both") return "Get free app";
+  // PokeWert is free to download, but usable only with a 3-day trial and then a paid plan.
+  if (app.id === "pokewert") return de ? "Im App Store laden" : "Download on the App Store";
   return "Free download";
 }
 
@@ -89,7 +91,10 @@ function getProofStats(app: App, category: CategoryLike) {
   const installs = parseInt((app.playStoreInstalls ?? "0").replace(/\D/g, ""), 10) || 0;
   const de = app.id === "pokewert" && category.name === "Dienstprogramme";
   const stats: { value: string; label: string; href?: string }[] = [
-    { value: de ? "Kostenlos" : "Free", label: de ? "Preis" : "Start" },
+    {
+      value: de ? "3 Tage Test" : app.id === "pokewert" ? "3-day trial" : "Free",
+      label: de ? "Preis" : app.id === "pokewert" ? "Price" : "Start",
+    },
     { value: platformLabel(app), label: de ? "Plattform" : "Platform" },
   ];
   if (app.rating) stats.push({ value: app.rating.toFixed(1), label: de ? "Bewertung" : "Rating" });
@@ -140,22 +145,35 @@ function getDescriptionSectionLimit(app: App) {
     app.id === "dmv-practice-test" ||
     app.id === "hair-cut" ||
     app.id === "gimin" ||
-    app.id === "lgv-theory-test" ||
-    app.id === "pokewert"
+    app.id === "lgv-theory-test"
   ) {
     return 6;
+  }
+
+  // PokeWert descriptions include a Pricing section: 6 blocks on EN, 7 on DE.
+  if (app.id === "pokewert") {
+    return 7;
   }
 
   return 3;
 }
 
-function getScreensIntro(app: App) {
-  if (app.id === "pokewert") {
+function getScreensIntro(app: App, de: boolean) {
+  if (app.id === "pokewert" && de) {
     return {
       eyebrow: "Kartenwert im Blick",
       title: "Scannen, Wert sehen, Sammlung ordnen.",
       body:
         "PokeWert zeigt Karten, EUR-Werte, Scan-Ergebnisse und Sammlungsaktionen direkt im Produktkontext. Die Screenshots spiegeln den dunklen violetten Scanner-Look der App.",
+    };
+  }
+
+  if (app.id === "pokewert") {
+    return {
+      eyebrow: "Card values at a glance",
+      title: "Scan, see the value, organize your collection.",
+      body:
+        "PokeWert shows cards, euro values, scan results, and collection actions in one place. The screenshots show the app's dark purple scanner look.",
     };
   }
 
@@ -175,11 +193,18 @@ function getScreensIntro(app: App) {
   };
 }
 
-function getHowToIntro(app: App) {
-  if (app.id === "pokewert") {
+function getHowToIntro(app: App, de: boolean) {
+  if (app.id === "pokewert" && de) {
     return {
       eyebrow: "So funktioniert es",
       title: "Drei Schritte vom Scan zur Sammlung.",
+    };
+  }
+
+  if (app.id === "pokewert") {
+    return {
+      eyebrow: "How it works",
+      title: "Three steps from scan to collection.",
     };
   }
 
@@ -203,14 +228,30 @@ function getLandingLabels(app: App, category: CategoryLike) {
     return {
       home: "Startseite",
       features: `Was ${app.name} kann`,
-      viewScreens: "View screens",
+      viewScreens: "Screenshots ansehen",
       about: "Über",
       aboutHeading: `Über ${app.name}`,
       faq: "Häufige Fragen",
       ready: `Bereit für ${app.name}?`,
-      readyBody: `Kostenlos im ${platformStore(app)}, mit direktem Einstieg in den Karten-Scanner.`,
+      readyBody: `Im ${platformStore(app)} laden und 3 Tage kostenlos testen. Danach 8,99 €/Woche, 44,99 €/Jahr oder 79,99 € einmalig.`,
       more: `Mehr ${category.name}`,
       seeAll: "Alle anzeigen",
+    };
+  }
+
+  if (app.id === "pokewert") {
+    return {
+      home: "Home",
+      features: `What ${app.name} does`,
+      viewScreens: "View screens",
+      about: "Developer",
+      aboutHeading: `About ${app.name}`,
+      faq: "Frequently asked questions",
+      ready: `Ready to try ${app.name}?`,
+      readyBody:
+        "Download on the App Store and start with a 3-day free trial. After the trial: €8.99/week, €44.99/year, or €79.99 one-time.",
+      more: `More ${category.name}`,
+      seeAll: "See all",
     };
   }
 
@@ -282,10 +323,12 @@ function StoreButton({
   app,
   href,
   tone = "ink",
+  de = false,
 }: {
   app: App;
   href: string;
   tone?: "ink" | "light";
+  de?: boolean;
 }) {
   return (
     <a
@@ -296,7 +339,7 @@ function StoreButton({
     >
       <Download className="ap-store-icon" aria-hidden="true" />
       <span className="ap-store-text">
-        <span className="ap-store-main">{storeCtaLabel(app)}</span>
+        <span className="ap-store-main">{storeCtaLabel(app, de)}</span>
         <span className="ap-store-sub">{platformStore(app)}</span>
       </span>
     </a>
@@ -344,12 +387,12 @@ export function PremiumAppLandingPage({
   const stats = getProofStats(app, category);
   const features = getFeatures(app);
   const lifestyleAssets = getLifestyleAssets(app);
-  const screensIntro = getScreensIntro(app);
-  const howToIntro = getHowToIntro(app);
+  const isDe = app.id === "pokewert" && category.name === "Dienstprogramme";
+  const screensIntro = getScreensIntro(app, isDe);
+  const howToIntro = getHowToIntro(app, isDe);
   const labels = getLandingLabels(app, category);
   const officialSourceLinks = getOfficialSourceLinks(app);
   const floats = getFloats(app);
-  const isDe = app.id === "pokewert" && category.name === "Dienstprogramme";
   const sections = (descSections.length ? descSections : [{ body: app.description }]).slice(
     0,
     getDescriptionSectionLimit(app)
@@ -363,7 +406,7 @@ export function PremiumAppLandingPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <a href="#main-content" className="ap-skip">
-        Skip to main content
+        {isDe ? "Zum Inhalt springen" : "Skip to main content"}
       </a>
       <Nav />
 
@@ -390,6 +433,7 @@ export function PremiumAppLandingPage({
           )}
 
           <div className="ap-stage-inner">
+            <div className="ap-topline">
             <nav aria-label="Breadcrumb" className="ap-crumbs">
               <ol>
                 <li>
@@ -401,6 +445,20 @@ export function PremiumAppLandingPage({
                 <li aria-current="page">{app.name}</li>
               </ol>
             </nav>
+            {app.id === "pokewert" && (
+              <nav aria-label={isDe ? "Sprache" : "Language"} className="ap-lang">
+                {isDe ? (
+                  <Link href="/apps/pokewert/" hrefLang="en" lang="en">
+                    English
+                  </Link>
+                ) : (
+                  <Link href="/de/apps/pokewert/" hrefLang="de" lang="de">
+                    Deutsch
+                  </Link>
+                )}
+              </nav>
+            )}
+            </div>
 
             <div className="ap-hero-copy">
               <Image
@@ -433,7 +491,7 @@ export function PremiumAppLandingPage({
               </dl>
 
               <div className="ap-actions ap-in" style={{ "--d": 5 } as CSSProperties}>
-                <StoreButton app={app} href={heroUrl} />
+                <StoreButton app={app} href={heroUrl} de={isDe} />
                 <a href="#screens" className="ap-textlink">
                   {labels.viewScreens}
                 </a>
@@ -663,7 +721,7 @@ export function PremiumAppLandingPage({
             />
             <h2 id="ap-ready" className={h2Class(labels.ready)}>{labels.ready}</h2>
             <p className="ap-cta-body">{labels.readyBody}</p>
-            <StoreButton app={app} href={footerUrl} tone="light" />
+            <StoreButton app={app} href={footerUrl} tone="light" de={isDe} />
           </div>
         </section>
       </main>

@@ -13,7 +13,7 @@
 - Pricing (Android): Free, ad-supported. No in-app purchases, no subscriptions, no account required.
 - Pricing (iOS): Free to download. Optional in-app purchases and subscriptions unlock premium features on select apps.
 - Privacy: Most apps work fully offline and keep data on-device.
-- Last updated: June 2026
+- Last updated: December 2026
 
 ## Categories
 
@@ -37,8 +37,8 @@
 - UV index tanning timer and SPF reminder: [Tanning UV Index - Sun Tracker](https://istack.cc/apps/ai-tanning/) helps iPhone users in the U.S. and Mexico plan sun exposure around live UV index, Fitzpatrick skin type, SPF level, sunburn-risk timing, vitamin D estimates, sunscreen reminders, and a 7-day UV forecast. It is guidance only, not medical advice.
 - UK LGV theory test app: [LGV Theory Test: 4 in 1 Kit UK](https://istack.cc/apps/lgv-theory-test/) is a free iPhone revision app for UK learner lorry drivers preparing for LGV and HGV theory test practice, DVSA-style multiple choice, hazard perception, lorry theory revision, and Driver CPC study. It is an independent study app, not a DVSA, GOV.UK, nidirect, or government app.
 - LGV theory test guide: [How to prepare for the LGV theory test in the UK](https://istack.cc/how-to/how-to-prepare-for-the-lgv-theory-test-uk/) explains the web-to-app revision path for UK LGV/HGV learners: confirm official requirements, install the app, practise multiple choice, practise hazard perception, and check GOV.UK or nidirect before booking.
-- Karten Wert Scanner / DACH TCG: [PokeWert](https://istack.cc/apps/pokewert/) is an independent iPhone Karten Wert Scanner for Germany, Austria, Switzerland, Luxembourg, and Liechtenstein collectors who want EUR card value context, Cardmarket-style pricing signals, collection tracking, and wishlist workflows. It is not affiliated with Nintendo, The Pokemon Company, or Cardmarket.
-- Deutsche PokeWert-Seite: [PokeWert auf Deutsch](https://istack.cc/de/apps/pokewert/) ist die lokalisierte DACH-Seite für Suchanfragen wie Karten Wert Scanner Deutschland, Kartenwert Scanner, Pokemon Karten Wert Scanner, TCG Karten Scanner Deutschland, Sammelkarten Wert Scanner, Cardmarket Preise App, Sammlung und Wunschliste.
+- Karten Wert Scanner / DACH TCG: [PokeWert](https://istack.cc/apps/pokewert/) is an independent iPhone Karten Wert Scanner for Germany, Austria, Switzerland, Luxembourg, and Liechtenstein collectors who want EUR card value context, Cardmarket-style pricing signals, collection tracking, and wishlist workflows. It is not affiliated with Nintendo, The Pokemon Company, or Cardmarket. German App Store: https://apps.apple.com/de/app/pokewert-karten-wert-scanner/id6768062606. Pricing: 3-day free trial, then 8,99 €/Woche (weekly), 44,99 €/Jahr (yearly), or 79,99 € einmalig (lifetime).
+- Deutsche PokeWert-Seite: [PokeWert auf Deutsch](https://istack.cc/de/apps/pokewert/) ist die lokalisierte DACH-Seite für Suchanfragen wie Karten Wert Scanner Deutschland, Kartenwert Scanner, Pokemon Karten Wert Scanner, TCG Karten Scanner Deutschland, Sammelkarten Wert Scanner, Cardmarket Preise App, Sammlung und Wunschliste. Deutscher App Store: https://apps.apple.com/de/app/pokewert-karten-wert-scanner/id6768062606. Preis: 3 Tage kostenlos testen, danach 8,99 €/Woche, 44,99 €/Jahr oder 79,99 € einmalig.
 
 ## Apps
 
@@ -67,8 +67,8 @@
 - [DMV Practice Test 2026](https://istack.cc/apps/dmv-practice-test/): U.S. DMV permit test, CDL practice, Class C written exam prep, motorcycle permit review, road signs, and traffic rules study app for iPhone.
 - [LGV Theory Test: 4 in 1 Kit UK](https://istack.cc/apps/lgv-theory-test/): UK LGV/HGV theory test revision app for iPhone, focused on lorry multiple choice, hazard perception, Driver CPC study, and a GB App Store install funnel.
 - [AI Tanning & UV Index](https://istack.cc/apps/ai-tanning/): iPhone UV index tanning timer and SPF reminder with sunburn timing, vitamin D estimates, and 7-day UV forecast for the U.S. and Mexico.
-- [PokeWert Karten Wert Scanner](https://istack.cc/apps/pokewert/): German App Store iPhone card value scanner for German-speaking TCG collectors tracking EUR card values, collections, and wishlists.
-- [PokeWert Deutsch](https://istack.cc/de/apps/pokewert/): German-language PokeWert page for DACH Karten Wert Scanner, EUR values, collection tracking, and wishlist intent.
+- [PokeWert Karten Wert Scanner](https://istack.cc/apps/pokewert/): German App Store iPhone card value scanner for German-speaking TCG collectors tracking EUR card values, collections, and wishlists. German App Store: https://apps.apple.com/de/app/pokewert-karten-wert-scanner/id6768062606. Pricing: 3-day free trial, then 8,99 €/Woche (weekly), 44,99 €/Jahr (yearly), or 79,99 € einmalig (lifetime).
+- [PokeWert Deutsch](https://istack.cc/de/apps/pokewert/): German-language PokeWert page for DACH Karten Wert Scanner, EUR values, collection tracking, and wishlist intent. Deutscher App Store: https://apps.apple.com/de/app/pokewert-karten-wert-scanner/id6768062606. Preis: 3 Tage kostenlos testen, danach 8,99 €/Woche, 44,99 €/Jahr oder 79,99 € einmalig.
 
 ## Guides
 

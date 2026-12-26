@@ -12,6 +12,7 @@ const POPULAR_APPS = [
   { name: "Photo Collage Maker", href: "/apps/photo-collage/" },
   { name: "NFC Card Reader", href: "/apps/nfc-card-reader/" },
   { name: "Pokemon Card Scanner", href: "/apps/pokewert/" },
+  { name: "PokeWert auf Deutsch", href: "/de/apps/pokewert/" },
   { name: "Hairstyle Try On", href: "/apps/hair-cut/" },
 ];
 

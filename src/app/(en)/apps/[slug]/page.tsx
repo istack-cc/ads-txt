@@ -61,8 +61,8 @@ function getAppLanguageAlternates(app: App, canonical: string) {
 function getAppOpenGraphLocale(app: App) {
   if (app.id === "pokewert") {
     return {
-      locale: "de_DE",
-      alternateLocale: ["de_AT", "de_CH", "de_LU", "de_LI", "en_US"],
+      locale: "en_US",
+      alternateLocale: ["de_DE", "de_AT", "de_CH", "de_LU", "de_LI"],
     };
   }
 
@@ -222,7 +222,7 @@ function buildAppDescription(app: App) {
   }
 
   if (app.id === "pokewert") {
-    return "Pokemon card value scanner for iPhone: scan trading cards, check Cardmarket-style EUR prices, and track your collection across Germany, Austria, and Switzerland.";
+    return "Pokemon card value scanner for iPhone: scan trading cards, check Cardmarket-style EUR prices, and track your collection. 3-day free trial, then €8.99/week, €44.99/year, or €79.99 one-time.";
   }
 
   if (app.id === "font-generator") {
@@ -627,9 +627,47 @@ export default async function AppLandingPage({ params }: PageProps) {
     { name: app.name, item: `${SITE_URL}/apps/${app.id}/` },
   ];
 
+  const softwareApplication = generateSoftwareApplicationSchema(app);
+  if (app.id === "pokewert") {
+    // Verified on the German App Store listing this page links to: 3-day free trial, then paid tiers.
+    softwareApplication.isAccessibleForFree = false;
+    softwareApplication.offers = {
+      "@type": "AggregateOffer",
+      priceCurrency: "EUR",
+      lowPrice: "8.99",
+      highPrice: "79.99",
+      offerCount: 3,
+      description:
+        "3-day free trial, then €8.99/week, €44.99/year, or €79.99 one-time (German App Store prices).",
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Weekly Premium",
+          price: "8.99",
+          priceCurrency: "EUR",
+          description: "€8.99/week",
+        },
+        {
+          "@type": "Offer",
+          name: "Annual Premium",
+          price: "44.99",
+          priceCurrency: "EUR",
+          description: "€44.99/year",
+        },
+        {
+          "@type": "Offer",
+          name: "Lifetime Access",
+          price: "79.99",
+          priceCurrency: "EUR",
+          description: "€79.99 one-time",
+        },
+      ],
+    };
+  }
+
   const jsonLd = generateGraph([
     generateOrganizationSchema(),
-    generateSoftwareApplicationSchema(app),
+    softwareApplication,
     generateBreadcrumbListSchema(breadcrumbTrail),
     generateFAQPageSchema(faqs),
     generateHowToSchema({

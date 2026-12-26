@@ -747,14 +747,14 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
           "Scan cards and review German-market value context in euros, including trend, 30-day average, and low-price signals for German-speaking collectors.",
       },
       {
-        title: "Sammlung und Portfolio verfolgen",
+        title: "Track your collection and portfolio",
         description:
           "Save scanned cards to a collection and track estimated portfolio value, purchase price, wishlist cards, and market changes in one iPhone workflow.",
       },
       {
         title: "Built for Germany, Austria, and Switzerland",
         description:
-          "Positioned for collectors searching in German for Karten Wert Scanner, Kartenwert, Sammelkarten Preise, and TCG Karten Scanner in DACH markets.",
+          "Made for collectors in Germany, Austria, and Switzerland who look up card values in euros, including searches such as Karten Wert Scanner, Kartenwert, Sammelkarten Preise, and TCG Karten Scanner.",
       },
       {
         title: "Independent collector utility",
@@ -766,7 +766,7 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
       {
         question: "What is PokeWert used for?",
         answer:
-          "PokeWert is an iPhone Karten Wert Scanner for German-speaking TCG collectors. It scans cards, reviews euro value context, and helps track collection, wishlist, and portfolio value.",
+          "PokeWert is an iPhone card value scanner for German-speaking TCG collectors. It scans cards, reviews euro value context, and helps track collection, wishlist, and portfolio value.",
       },
       {
         question: "Is PokeWert built for Germany and German-speaking countries?",
@@ -782,6 +782,11 @@ const SEO_APP_DATA: Record<string, AppSeoData> = {
         question: "Is PokeWert affiliated with Pokemon, Nintendo, or Cardmarket?",
         answer:
           "No. PokeWert is an independent collector utility. It is not affiliated with, endorsed by, or sponsored by Nintendo, The Pokemon Company, or Cardmarket.",
+      },
+      {
+        question: "Is PokeWert free?",
+        answer:
+          "PokeWert is free to download from the App Store and starts with a 3-day free trial. After the trial, it costs €8.99 per week, €44.99 per year, or €79.99 one-time (Lifetime Access).",
       },
       {
         question: "Is PokeWert available in the U.S. App Store?",

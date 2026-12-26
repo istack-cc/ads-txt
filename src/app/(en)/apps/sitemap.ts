@@ -13,7 +13,8 @@ function appLastModified(app: (typeof APPS)[number]) {
 export default function sitemap(): MetadataRoute.Sitemap {
   const appUrls = APPS.map((app) => ({
     url: `${BASE_URL}/apps/${app.id}/`,
-    lastModified: appLastModified(app),
+    // English PokeWert page content was updated on Dec 26, 2026.
+    lastModified: app.id === "pokewert" ? new Date("2026-12-26T00:00:00.000Z") : appLastModified(app),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
@@ -22,7 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...appUrls,
     {
       url: `${BASE_URL}/de/apps/pokewert/`,
-      lastModified: appLastModified(APPS.find((app) => app.id === "pokewert") ?? APPS[0]),
+      // German page content was updated on Dec 26, 2026.
+      lastModified: new Date("2026-12-26T00:00:00.000Z"),
       changeFrequency: "weekly" as const,
       priority: 0.85,
     },
