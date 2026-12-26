@@ -72,7 +72,9 @@ function platformLabel(app: App) {
 function storeCtaLabel(app: App, de = false) {
   if (app.id === "lgv-theory-test") return "Practice on iPhone";
   if (app.platform === "both") return "Get free app";
-  return de ? "Kostenlos laden" : "Free download";
+  // PokeWert is free to download, but usable only with a 3-day trial and then a paid plan.
+  if (de) return "Im App Store laden";
+  return "Free download";
 }
 
 function getProofStats(app: App, category: CategoryLike) {
@@ -89,7 +91,7 @@ function getProofStats(app: App, category: CategoryLike) {
   const installs = parseInt((app.playStoreInstalls ?? "0").replace(/\D/g, ""), 10) || 0;
   const de = app.id === "pokewert" && category.name === "Dienstprogramme";
   const stats: { value: string; label: string; href?: string }[] = [
-    { value: de ? "Kostenlos" : "Free", label: de ? "Preis" : "Start" },
+    { value: de ? "3 Tage Test" : "Free", label: de ? "Preis" : "Start" },
     { value: platformLabel(app), label: de ? "Plattform" : "Platform" },
   ];
   if (app.rating) stats.push({ value: app.rating.toFixed(1), label: de ? "Bewertung" : "Rating" });
@@ -224,7 +226,7 @@ function getLandingLabels(app: App, category: CategoryLike) {
       aboutHeading: `Über ${app.name}`,
       faq: "Häufige Fragen",
       ready: `Bereit für ${app.name}?`,
-      readyBody: `Kostenlos im ${platformStore(app)}, mit direktem Einstieg in den Karten-Scanner.`,
+      readyBody: `Im ${platformStore(app)} laden und 3 Tage kostenlos testen. Danach 8,99 €/Woche, 44,99 €/Jahr oder 79,99 € einmalig.`,
       more: `Mehr ${category.name}`,
       seeAll: "Alle anzeigen",
     };

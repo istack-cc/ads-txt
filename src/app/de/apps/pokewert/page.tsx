@@ -38,6 +38,9 @@ PokeWert ist auf Euro-Werte, Sammlungswert, Kaufpreisnotizen, Wunschlisten und D
 Für echte Sammler
 Die App verbindet Scan-Erkennung, Wertprüfung, Watchlist, Sets und Sammlungsverwaltung in einem iPhone-Workflow. Das passt zu Sammlern, die unterwegs im Laden, auf Börsen oder zu Hause Kartenwerte einschätzen wollen.
 
+Preise
+PokeWert kannst du im App Store laden und 3 Tage kostenlos testen. Danach kostet PokeWert 8,99 € pro Woche (Wöchentlich Premium), 44,99 € pro Jahr (Jahres-Premium) oder 79,99 € einmalig (Lebenslanger Zugang).
+
 Unabhängiges Tool
 PokeWert ist ein unabhängiges iStack Tool für Sammler. Es ist nicht mit Nintendo, The Pokemon Company, Pokemon, Cardmarket oder einem Kartenherausgeber verbunden, gesponsert oder offiziell bestätigt.
 
@@ -63,7 +66,7 @@ const germanFaq: AppFaq[] = [
   {
     question: "Ist PokeWert kostenlos?",
     answer:
-      "Ja. PokeWert kannst du kostenlos aus dem App Store laden. Optionale Premium-Funktionen können je nach Land und App-Store-Einstellungen angeboten werden.",
+      "PokeWert kannst du im App Store laden und 3 Tage kostenlos testen. Danach kostet PokeWert 8,99 € pro Woche, 44,99 € pro Jahr oder 79,99 € einmalig (Lebenslanger Zugang).",
   },
   {
     question: "Zeigt PokeWert Werte in Euro?",
@@ -167,9 +170,9 @@ function getGermanPokeWertApp(): App {
 }
 
 export const metadata: Metadata = {
-  title: "Pokémon Karten Wert Scanner App kostenlos - PokeWert | iStack",
+  title: "Pokémon Karten Wert Scanner App - PokeWert | iStack",
   description:
-    "Pokémon-Karten scannen und den Wert in Euro ermitteln: PokeWert ist ein kostenloser Karten Wert Scanner fürs iPhone, mit Sammlung und Wunschliste.",
+    "Pokémon-Karten scannen und den Wert in Euro ermitteln: PokeWert ist ein Karten Wert Scanner fürs iPhone. 3 Tage kostenlos testen, danach 8,99 €/Woche, 44,99 €/Jahr oder 79,99 € einmalig.",
   keywords: [
     "Karten Wert Scanner Deutschland",
     "Pokemon Karten Wert Scanner",
@@ -194,7 +197,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Pokémon Karten Wert Scanner App kostenlos - PokeWert | iStack",
+    title: "Pokémon Karten Wert Scanner App - PokeWert | iStack",
     description:
       "Karten scannen, EUR-Werte prüfen und Sammlungen für deutschsprachige TCG-Sammler verwalten.",
     type: "website",
@@ -212,7 +215,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pokémon Karten Wert Scanner App kostenlos - PokeWert | iStack",
+    title: "Pokémon Karten Wert Scanner App - PokeWert | iStack",
     description:
       "Karten scannen, EUR-Werte prüfen und Sammlung oder Wunschliste auf dem iPhone verwalten.",
     images: [toAbsoluteUrl(OG_IMAGE)],
@@ -233,9 +236,62 @@ export default function GermanPokeWertPage() {
     slug: "utilities",
   };
 
+  const softwareApplication = generateSoftwareApplicationSchema(app);
+  const germanPageUrl = `${SITE_URL}${CANONICAL}`;
+  // The shared schema points at the English page; this German page is its own canonical.
+  softwareApplication["@id"] = `${germanPageUrl}#app`;
+  softwareApplication.url = germanPageUrl;
+  softwareApplication.mainEntityOfPage = germanPageUrl;
+  if (Array.isArray(softwareApplication.image)) {
+    softwareApplication.image = [...new Set(softwareApplication.image as string[])];
+  }
+  softwareApplication.inLanguage = "de-DE";
+  softwareApplication.featureList = [
+    "Karten Wert Scanner",
+    "EUR-Preiskontext im Cardmarket-Stil",
+    "Sammelkarten-Sammlung verfolgen",
+    "Wunschliste verfolgen",
+    "Sammler-Workflow für Deutschland, Österreich und die Schweiz",
+    "Unabhängiges TCG-Tool",
+  ];
+  // Verified on the German App Store listing: 3-day free trial, then paid tiers.
+  softwareApplication.isAccessibleForFree = false;
+  softwareApplication.offers = {
+    "@type": "AggregateOffer",
+    priceCurrency: "EUR",
+    lowPrice: "8.99",
+    highPrice: "79.99",
+    offerCount: 3,
+    description:
+      "3 Tage kostenlos testen, danach 8,99 €/Woche, 44,99 €/Jahr oder 79,99 € einmalig.",
+    offers: [
+      {
+        "@type": "Offer",
+        name: "Wöchentlich Premium",
+        price: "8.99",
+        priceCurrency: "EUR",
+        description: "8,99 €/Woche",
+      },
+      {
+        "@type": "Offer",
+        name: "Jahres-Premium",
+        price: "44.99",
+        priceCurrency: "EUR",
+        description: "44,99 €/Jahr",
+      },
+      {
+        "@type": "Offer",
+        name: "Lebenslanger Zugang",
+        price: "79.99",
+        priceCurrency: "EUR",
+        description: "79,99 € einmalig",
+      },
+    ],
+  };
+
   const jsonLd = generateGraph([
     generateOrganizationSchema(),
-    generateSoftwareApplicationSchema(app),
+    softwareApplication,
     generateBreadcrumbListSchema([
       { name: "Startseite", item: SITE_URL },
       { name: "Dienstprogramme", item: `${SITE_URL}/category/utilities/` },

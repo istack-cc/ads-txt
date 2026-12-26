@@ -57,10 +57,10 @@ function buildUrls(): SitemapUrl[] {
     priority: "0.8",
   }));
 
-  const pokewert = APPS.find((app) => app.id === "pokewert");
   appUrls.push({
     loc: "/de/apps/pokewert/",
-    lastmod: toIsoDate(pokewert?.playStoreUpdatedOn ?? pokewert?.release_date),
+    // German page content was updated on Dec 26, 2026.
+    lastmod: "2026-12-26T00:00:00.000Z",
     changefreq: "weekly",
     priority: "0.85",
   });
