@@ -145,10 +145,14 @@ function getDescriptionSectionLimit(app: App) {
     app.id === "dmv-practice-test" ||
     app.id === "hair-cut" ||
     app.id === "gimin" ||
-    app.id === "lgv-theory-test" ||
-    app.id === "pokewert"
+    app.id === "lgv-theory-test"
   ) {
     return 6;
+  }
+
+  // PokeWert descriptions include a Pricing section: 6 blocks on EN, 7 on DE.
+  if (app.id === "pokewert") {
+    return 7;
   }
 
   return 3;

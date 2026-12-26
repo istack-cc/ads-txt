@@ -202,6 +202,7 @@ export const metadata: Metadata = {
       "Karten scannen, EUR-Werte prüfen und Sammlungen für deutschsprachige TCG-Sammler verwalten.",
     type: "website",
     url: CANONICAL,
+    siteName: "iStack",
     locale: "de_DE",
     alternateLocale: ["de_AT", "de_CH", "de_LU", "de_LI", "en_US"],
     images: [

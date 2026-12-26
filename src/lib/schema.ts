@@ -120,7 +120,8 @@ export function generateSoftwareApplicationSchema(app: App) {
     applicationSubCategory: app.playStoreCategory ?? app.category,
     url: appUrl,
     mainEntityOfPage: appUrl,
-    image: [app.iconUrl, app.bannerUrl].map((u) =>
+    // iconUrl and bannerUrl are often the same file; list each image once.
+    image: Array.from(new Set([app.iconUrl, app.bannerUrl].filter(Boolean))).map((u) =>
       u.startsWith("http") ? u : `${SITE_URL}${u}`
     ),
     isAccessibleForFree: true,
