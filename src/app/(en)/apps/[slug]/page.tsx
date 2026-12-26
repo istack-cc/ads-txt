@@ -61,8 +61,8 @@ function getAppLanguageAlternates(app: App, canonical: string) {
 function getAppOpenGraphLocale(app: App) {
   if (app.id === "pokewert") {
     return {
-      locale: "de_DE",
-      alternateLocale: ["de_AT", "de_CH", "de_LU", "de_LI", "en_US"],
+      locale: "en_US",
+      alternateLocale: ["de_DE", "de_AT", "de_CH", "de_LU", "de_LI"],
     };
   }
 

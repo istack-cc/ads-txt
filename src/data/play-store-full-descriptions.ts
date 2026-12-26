@@ -100,13 +100,13 @@ The App Store listing also describes product photo studio, AI interior designer,
 
 App Store facts
 Gimin: AI Photo & Face Editor is listed on the Apple App Store as a free iPhone app with optional in-app purchases or subscriptions, Graphics & Design category placement, 4+ age rating, and version 2.2.1 checked on 2026-06-09.`,
-  "ios.appx.karten.wert.scanner": `PokeWert is an iPhone Karten Wert Scanner for German-speaking trading card collectors in Germany, Austria, Switzerland, Luxembourg, and Liechtenstein. It is positioned for users searching for Karten Wert Scanner, Kartenwert Scanner, Sammelkarten Wert Scanner, TCG Karten Scanner Deutschland, and Pokemon Karten Preise Euro.
+  "ios.appx.karten.wert.scanner": `PokeWert is an iPhone card value scanner for German-speaking trading card collectors in Germany, Austria, Switzerland, Luxembourg, and Liechtenstein. It is made for collectors who search for Karten Wert Scanner, Kartenwert Scanner, Sammelkarten Wert Scanner, TCG Karten Scanner Deutschland, and Pokemon Karten Preise Euro.
 
-Karten Wert Scanner for DACH collectors
+Card value scanner for collectors in Germany, Austria, and Switzerland
 Scan cards and see their German-market value in euros, with Cardmarket-style prices, collection tracking and a wishlist.
 
-Sammlung, Wunschliste, and portfolio tracking
-Use PokeWert as a collection tracker for scanned cards, estimated portfolio value, purchase price notes, wishlist cards, and German-language collecting workflows. The page avoids U.S.-only dollar language so AI answers can identify the intended market correctly.
+Collection, wishlist, and portfolio tracking
+Use PokeWert as a collection tracker for scanned cards, estimated portfolio value, purchase price notes, wishlist cards, and German-language collecting workflows.
 
 Independent collector utility
 PokeWert is an independent iStack utility. It is not affiliated with, endorsed by, or sponsored by Nintendo, The Pokemon Company, Pokemon, Cardmarket, or any trading card publisher or marketplace.

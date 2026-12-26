@@ -1,8 +1,38 @@
 import type { Metadata } from "next";
+import { Bricolage_Grotesque, Inter, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import "@/app/globals.css";
 import Link from "next/link";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import "@/components/inner-page/inner-page.css";
+
+const serif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const display = Bricolage_Grotesque({
+  variable: "--font-display-face",
+  subsets: ["latin"],
+  weight: ["500", "700", "800"],
+  display: "swap",
+});
+
+const text = Inter({
+  variable: "--font-text-face",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Page not found | iStack",
@@ -10,9 +40,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function NotFound() {
+export default function GlobalNotFound() {
   return (
-    <>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${serif.variable} ${jakarta.variable} ${display.variable} ${text.variable} h-full antialiased`}
+    >
+      <body
+        className="min-h-full flex flex-col bg-background text-foreground"
+        suppressHydrationWarning
+      >
       <Nav appsHref="/#apps" />
       <main className="ist-inner">
         <div className="ist-inner-col">
@@ -34,6 +72,7 @@ export default function NotFound() {
         </div>
       </main>
       <Footer />
-    </>
+      </body>
+    </html>
   );
 }
